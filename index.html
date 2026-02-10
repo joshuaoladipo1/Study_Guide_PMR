@@ -1,0 +1,2851 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#667eea">
+<title>PMR Training - Personal Model Repository</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Space Mono',monospace;-webkit-tap-highlight-color:transparent}
+
+body{
+  background:linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+  background-attachment:fixed;
+  color:#2d3748;
+  -webkit-font-smoothing:antialiased;
+  padding-bottom:env(safe-area-inset-bottom);
+  min-height:100vh;
+}
+
+.container{max-width:1280px;margin:0 auto;padding:0 1rem;padding-left:max(1rem,env(safe-area-inset-left));padding-right:max(1rem,env(safe-area-inset-right))}
+.flex{display:flex}.items-center{align-items:center}.items-start{align-items:flex-start}.justify-between{justify-content:space-between}.gap-4{gap:1rem}.gap-6{gap:1.5rem}
+.space-y-2>*+*{margin-top:.5rem}.space-y-4>*+*{margin-top:1rem}.space-y-6>*+*{margin-top:1.5rem}.space-y-8>*+*{margin-top:2rem}
+.py-4{padding-top:1rem;padding-bottom:1rem}.py-6{padding-top:1.5rem;padding-bottom:1.5rem}.py-8{padding-top:2rem;padding-bottom:2rem}.p-6{padding:1.5rem}
+.text-xs{font-size:.75rem}.text-sm{font-size:.875rem}.text-lg{font-size:1.125rem}.text-xl{font-size:1.25rem}.text-2xl{font-size:1.5rem}.text-6xl{font-size:3.75rem}
+.font-bold{font-weight:700}.text-center{text-align:center}.text-right{text-align:right}.uppercase{text-transform:uppercase}
+.w-full{width:100%}.max-w-4xl{max-width:56rem}.mx-auto{margin:0 auto}.grid{display:grid}.gap-2{gap:.5rem}
+.mt-1{margin-top:.25rem}.mt-2{margin-top:.5rem}.mt-4{margin-top:1rem}.mb-1{margin-bottom:.25rem}.mb-2{margin-bottom:.5rem}.mb-4{margin-bottom:1rem}.mb-6{margin-bottom:1.5rem}
+.flex-1{flex:1}
+
+.card{
+  background:rgba(255,255,255,.98);
+  padding:1.5rem;
+  border-radius:20px;
+  box-shadow:0 10px 40px rgba(102,126,234,.15);
+  transition:all .3s ease;
+}
+.card:hover{
+  transform:translateY(-4px);
+  box-shadow:0 20px 60px rgba(102,126,234,.25);
+}
+
+.card-focus{
+  background:rgba(255,255,255,.98);
+  padding:2rem;
+  border-radius:24px;
+  box-shadow:0 20px 60px rgba(102,126,234,.2);
+  position:relative;
+  overflow:hidden;
+}
+.card-focus::before{
+  content:'';
+  position:absolute;
+  top:0;
+  left:0;
+  right:0;
+  height:4px;
+  background:linear-gradient(90deg, #667eea, #764ba2, #f093fb);
+}
+
+.card-scenario{
+  background:rgba(255,255,255,.98);
+  padding:1.5rem;
+  border-radius:20px;
+  box-shadow:0 8px 30px rgba(102,126,234,.12);
+  cursor:pointer;
+  transition:all .3s ease;
+  border:2px solid transparent;
+  text-align:left;
+  width:100%;
+}
+.card-scenario:hover{
+  transform:translateY(-4px);
+  box-shadow:0 20px 60px rgba(102,126,234,.25);
+  border-color:rgba(167,139,250,.4);
+}
+.card-scenario:active{
+  transform:translateY(-2px);
+}
+.card-completed{
+  border:2px solid #a78bfa;
+  background:linear-gradient(135deg, rgba(255,255,255,.98) 0%, rgba(167,139,250,.08) 100%);
+}
+
+.btn{
+  cursor:pointer;
+  padding:.875rem 1.75rem;
+  font-weight:700;
+  border:none;
+  transition:all .3s ease;
+  font-size:.875rem;
+  border-radius:14px;
+}
+.btn-primary{
+  background:linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color:#fff;
+  box-shadow:0 8px 25px rgba(102,126,234,.35);
+}
+.btn-primary:hover:not(:disabled){
+  box-shadow:0 12px 35px rgba(102,126,234,.5);
+  transform:translateY(-2px);
+}
+.btn-primary:active:not(:disabled){
+  transform:translateY(0);
+}
+.btn:disabled{
+  opacity:.5;
+  cursor:not-allowed;
+}
+
+input,textarea{
+  background:#fff;
+  border:2px solid rgba(102,126,234,.2);
+  padding:.875rem 1rem;
+  color:#2d3748;
+  width:100%;
+  font-size:15px;
+  font-family:'JetBrains Mono',monospace;
+  border-radius:12px;
+  transition:all .3s ease;
+}
+input:focus,textarea:focus{
+  outline:none;
+  border-color:#a78bfa;
+  box-shadow:0 0 0 4px rgba(167,139,250,.15);
+}
+textarea{resize:vertical;min-height:90px}
+.field-error input,.field-error textarea{
+  border-color:#f093fb;
+  background:rgba(240,147,251,.05);
+}
+
+.header{
+  background:rgba(255,255,255,.2);
+  backdrop-filter:blur(20px);
+  position:sticky;
+  top:0;
+  z-index:40;
+  padding-top:env(safe-area-inset-top);
+  box-shadow:0 4px 30px rgba(102,126,234,.15);
+  border-bottom:1px solid rgba(255,255,255,.3);
+}
+
+.score-badge{
+  display:inline-flex;
+  align-items:center;
+  padding:.35rem .85rem;
+  border-radius:20px;
+  font-size:.75rem;
+  font-weight:700;
+  font-family:'JetBrains Mono',monospace;
+}
+.score-pass{
+  background:linear-gradient(135deg, #a78bfa 0%, #8b5cf6 100%);
+  color:#fff;
+  box-shadow:0 4px 15px rgba(139,92,246,.3);
+}
+.score-fail{
+  background:linear-gradient(135deg, #f093fb 0%, #f687b3 100%);
+  color:#fff;
+  box-shadow:0 4px 15px rgba(240,147,251,.3);
+}
+
+.evidence-card{
+  background:linear-gradient(135deg, rgba(102,126,234,.1) 0%, rgba(167,139,250,.1) 100%);
+  border-left:4px solid #a78bfa;
+  padding:.875rem 1.25rem;
+  margin:.5rem 0;
+  border-radius:12px;
+  color:#4a5568;
+}
+
+.error-tag{
+  display:inline-block;
+  background:linear-gradient(135deg, rgba(240,147,251,.25) 0%, rgba(246,135,179,.25) 100%);
+  border:1px solid rgba(240,147,251,.5);
+  padding:.25rem .65rem;
+  border-radius:8px;
+  font-size:.7rem;
+  font-weight:700;
+  color:#c026d3;
+  margin-right:.5rem;
+  margin-bottom:.25rem;
+}
+
+.score-display{
+  background:linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius:24px;
+  padding:2.5rem;
+  box-shadow:0 20px 60px rgba(102,126,234,.4);
+}
+
+.feedback-card{
+  background:rgba(255,255,255,.98);
+  border-radius:20px;
+  padding:1.75rem;
+  box-shadow:0 10px 40px rgba(240,147,251,.2);
+  border:2px solid rgba(240,147,251,.4);
+}
+
+.gradient-text{
+  background:linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  background-clip:text;
+}
+
+.text-gray-700{color:#4a5568}
+.text-gray-600{color:#718096}
+.text-gray-500{color:#a0aec0}
+.text-purple-600{color:#7c3aed}
+.locked{opacity:.35;pointer-events:none;filter:grayscale(.8)}
+
+.nav-tabs{display:flex;gap:1rem;border-bottom:2px solid rgba(167,139,250,.15);margin-top:.5rem;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.nav-tabs button{padding:.5rem 1rem;transition:all .2s;border-bottom:2px solid transparent;margin-bottom:-2px;white-space:nowrap}
+.nav-tabs button.active{border-bottom-color:#a78bfa}
+
+@media(max-width:768px){
+.text-2xl{font-size:1.4rem}.text-xl{font-size:1.15rem}.text-6xl{font-size:3rem}
+.card,.card-focus,.card-scenario{padding:1.25rem}.py-8{padding-top:1.5rem;padding-bottom:1.5rem}.container{padding:0 .75rem}
+.nav-tabs{gap:.5rem}
+.nav-tabs button{padding:.5rem .75rem;font-size:.75rem}
+.md\\:grid-cols-5{grid-template-columns:1fr}
+}
+@media(min-width:768px){
+.md\\:grid-cols-2{grid-template-columns:1fr 1fr}
+.md\\:grid-cols-5{grid-template-columns:repeat(5,1fr)}
+}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const {useState,useEffect}=React;
+const API='https://shy-firefly-9ac5.joshuaoladipo1.workers.dev/';
+const S={get:k=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):null}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return!0}catch{return!1}}};
+
+const ERROR_PATTERNS={
+  MIND_READING:/\b(interested|serious|lazy|cheap|scared|convinced|likes|hates|doesn't care|weren't serious|wasn't interested)\b/gi,
+  VAGUENESS:/\b(usually|often|seems|probably|maybe|kind of|might|could)\b/gi,
+  CAUSAL_LEAP:/\b(because|therefore|this caused|due to|resulted in)\b/gi,
+  NON_FALSIFIABLE:/\b(should|improve|better|increase|decrease|enhance)\b(?!\s+\d)/gi
+};
+
+const SCENARIOS=[
+  {id:"S1",domain:"Sales",difficulty:"Easy",title:"High Activity, Low Progression",evidence:["120 outbound emails/week","18 replies","11 meetings booked","2 move to stage 2","Reply rate stable across weeks","Prospects often say: 'Sounds interesting, send info'"],ground_truth:{mechanism:"Early-stage curiosity without buying intent + no forcing function",model:"Meetings stall because interest is informational, not problem-driven, unless cost of delay is surfaced early.",prediction:"Next week, leads without urgency signals will have <20% stage-2 conversion.",intervention:"Ask about external deadlines in first 5 minutes; disqualify if absent.",metric:"Stage-2 progression rate by presence/absence of deadline."},allowed:["No forcing function","ICP mismatch causing polite replies"],red_herrings:["Messaging needs improvement","Follow-up cadence","Market slowdown"],fatal:["MIND_READING","CAUSAL_LEAP","NON_FALSIFIABLE"]},
+  {id:"S2",domain:"Sales",difficulty:"Mixed",title:"Demo Heavy, Close Light",evidence:["SDRs booking high-quality demos","AEs report: 'Good calls, then radio silence'","Demos run full 45 minutes","Next steps often 'internal discussion'","No stakeholder mapping documented"],ground_truth:{mechanism:"Single-threaded selling with no economic buyer",model:"Deals die post-demo because authority is absent, unless a budget owner is identified before or during demo.",prediction:"Single-threaded demos will have <30% progression vs 70% when economic buyer present.",intervention:"Require economic buyer identification before demo scheduling.",metric:"Demo→stage-2 rate segmented by economic buyer presence."},allowed:["Single-threaded champion","No agreed next step"],red_herrings:["Demo quality issue","AE follow-up problem","Market slowdown"],fatal:["MISSED_AUTHORITY","UNSUPPORTED_CLAIM"]},
+  {id:"S3",domain:"Sales",difficulty:"Easy",title:"Fast First Call, Slow Everything Else",evidence:["First calls booked within 24 hours","Second meetings delayed 2-3 weeks","Prospects say: 'Need to align internally'","No concrete next step scheduled"],ground_truth:{mechanism:"Early enthusiasm without internal alignment",model:"Deals slow after first call because internal buy-in isn't created early, unless next steps are calendar-bound with stakeholders.",prediction:"Deals without calendar-bound next steps will have >14 day delay to stage 2.",intervention:"Require specific date/time commitment with stakeholder list before ending call.",metric:"Time to second meeting by presence of calendar commitment."},allowed:["Weak next-step commitment","Internal alignment not started"],red_herrings:["Need more activity","Bad product fit"],fatal:["OBS_CONTAMINATION","VAGUE_MODEL"]},
+  {id:"S4",domain:"Sales",difficulty:"Adversarial",title:"High Win Rate, Low Deal Size",evidence:["Close rate above team average","Average contract value declining","Discounts used early","Prospects decide quickly"],ground_truth:{mechanism:"Rep is selecting easy, low-impact deals to optimize certainty",model:"Deal size shrinks when reps optimize for certainty over value, unless incentives reward expansion risk.",prediction:"Rep's ACV will be <60% of team average despite high close rate.",intervention:"Add ACV minimum threshold to quota attainment.",metric:"Close rate vs ACV by rep, segmented by deal complexity."},allowed:["Rep cherry-picking easy deals","Early discounting anchoring value low"],red_herrings:["Market only buys small deals","Product pricing wrong"],fatal:["MISSED_INCENTIVES","SCOPE_CREEP"]},
+  {id:"O1",domain:"Operations",difficulty:"Easy",title:"End-of-Month Garbage Pipeline",evidence:["Spike in meetings booked last 5 days of month","AE conversion drops 40% for those meetings","SDR quota = meetings booked","No penalty for low-quality handoffs"],ground_truth:{mechanism:"SDR incentives reward volume, not downstream success",model:"Low-quality meetings increase near quota deadlines because SDRs optimize for booked count, unless comp penalizes false positives.",prediction:"Last week of month will show >30% spike in meetings with <50% stage-2 rate.",intervention:"Add quality modifier to SDR comp (% of meetings that reach stage 2).",metric:"Meeting volume by week + stage-2 conversion rate segmented by booking date."},allowed:["Quota gaming","Meeting-count comp distortion"],red_herrings:["Training issue","AE follow-up","Seasonality"],fatal:["MIND_READING","MISSED_INCENTIVES"]},
+  {id:"O2",domain:"Operations",difficulty:"Mixed",title:"Scaling Makes Everything Worse",evidence:["Team doubles SDR headcount","Pipeline volume doubles","Revenue stays flat","AE response times increase","CRM notes quality drops"],ground_truth:{mechanism:"Constraint is AE capacity + coordination cost, not lead volume",model:"Output plateaus when AE throughput becomes the bottleneck, unless downstream capacity scales with intake.",prediction:"Next month, AE avg deals worked will exceed capacity by >40%.",intervention:"Hire AEs proportionally or throttle SDR hiring until AE capacity increases.",metric:"Pipeline created vs AE capacity utilization, deals per AE."},allowed:["AE capacity bottleneck","Coordination/quality collapse at volume"],red_herrings:["SDRs got weaker","Demand dropped","CRM hygiene"],fatal:["MISSED_CONSTRAINT"]},
+  {id:"O3",domain:"Operations",difficulty:"Easy",title:"New Hire Performance Cliff",evidence:["New SDRs perform well weeks 1-2","Performance drops after onboarding","No process documentation exists","Shadowing is informal"],ground_truth:{mechanism:"Tacit knowledge not systematized",model:"Performance decays when success depends on tribal knowledge, unless processes are documented and repeatable.",prediction:"New hire output will drop >30% after week 3 when shadowing ends.",intervention:"Create documented playbook with scripts, processes, and common objections.",metric:"New hire performance week-over-week, week 3+ vs week 1-2."},allowed:["Tribal knowledge dependency","No SOPs / weak enablement system"],red_herrings:["New hires lack talent","Bad territory"],fatal:["MIND_READING"]},
+  {id:"D1",domain:"Data",difficulty:"Mixed",title:"The Lying Dashboard",evidence:["MQL → SQL conversion looks healthy (30%)","SQL → Close declining quarter over quarter","Marketing celebrates MQL growth","Sales complains about lead quality","No cohort analysis by source"],ground_truth:{mechanism:"Top-of-funnel growth masking bottom-of-funnel decay",model:"Aggregate conversion hides source-level degradation, unless cohorts are segmented by origin and intent.",prediction:"If segmented by source, 2+ sources will show <15% SQL→Close vs historical 25%.",intervention:"Mandate cohort-level reporting by lead source in weekly pipeline reviews.",metric:"SQL→Close conversion by source cohort vs aggregate."},allowed:["Source-level decay hidden by aggregate","SQL definition drift"],red_herrings:["Sales execution","Pricing objection","Market fatigue"],fatal:["AGGREGATION_ERROR","UNSUPPORTED_CLAIM"]},
+  {id:"D2",domain:"Data",difficulty:"Easy",title:"Vanity Metric Trap",evidence:["Email open rates up 15%","Reply rates flat","Meetings booked unchanged","Copy rewritten to be more 'engaging'"],ground_truth:{mechanism:"Engagement ≠ buying behavior",model:"Engagement metrics rise without revenue impact because curiosity doesn't correlate with intent, unless downstream behavior changes.",prediction:"Open rate increase will not correlate with meetings booked (r<0.2).",intervention:"Replace open rate tracking with reply→meeting conversion tracking.",metric:"Open rate vs meeting-booked rate correlation, reply quality."},allowed:["Engagement not correlated with intent","Copy improved curiosity only"],red_herrings:["Need more A/B tests","Timing"],fatal:["VANITY_METRIC"]},
+  {id:"D3",domain:"Data",difficulty:"Mixed",title:"Average Hides the Truth",evidence:["Average sales cycle stable","Top deals closing faster","Bottom deals dragging longer","Median not tracked"],ground_truth:{mechanism:"Distribution widening, not stability",model:"Averages hide divergence, unless distribution metrics (median, percentiles) are tracked.",prediction:"Median cycle time will be 30%+ different from average, variance increasing.",intervention:"Switch primary metric from average to median + P75/P25 spread.",metric:"Median, P25, P75 sales cycle time, variance over time."},allowed:["Distribution widening","Deal mix shift"],red_herrings:["Everything stable because average stable"],fatal:["AGGREGATION_ERROR"]},
+  {id:"N1",domain:"Negotiation",difficulty:"Easy",title:"Senior Title, No Power",evidence:["VP Operations champion","Enthusiastic in calls","Needs to 'check with finance'","Pricing stalls every time","Deal dies after proposal"],ground_truth:{mechanism:"Responsibility without budget authority",model:"Deals stall when champions lack spending power, unless finance is involved before pricing is discussed.",prediction:"Single-threaded VP deals will have <15% close rate vs 60% when finance engaged early.",intervention:"Require finance stakeholder ID within first 2 calls to mark deal as 'qualified'.",metric:"Close rate: finance-involved vs VP-only deals."},allowed:["Budget authority missing","Need finance stakeholder"],red_herrings:["Discount fixes it","Proposal bad"],fatal:["MISSED_AUTHORITY","MIND_READING"]},
+  {id:"N2",domain:"Negotiation",difficulty:"Mixed",title:"Procurement Appears Late",evidence:["Deal progresses smoothly","Procurement introduced after verbal yes","New objections appear","Timeline extends 30-45 days"],ground_truth:{mechanism:"Negotiation deferred until after emotional commitment, shifting leverage",model:"Late procurement resets leverage because economic negotiation starts after momentum peaks, unless procurement is surfaced earlier.",prediction:"Deals with late procurement will extend cycle time by >40 days on average.",intervention:"Ask about procurement process in first qualification call.",metric:"Cycle time: procurement-early vs procurement-late, close rate impact."},allowed:["Negotiation deferred","Leverage shifts after momentum peak"],red_herrings:["Procurement always slows things down","Legal issue","Bad timing"],fatal:["MISSED_LATENCY"]},
+  {id:"C1",domain:"Capital",difficulty:"Easy",title:"Discount Approval Black Hole",evidence:["Non-standard pricing requires VP approval","Approval SLA = 'a few days'","Deals stall during approval","Prospects re-evaluate or ghost"],ground_truth:{mechanism:"Internal latency destroys external momentum",model:"Deals die when approval latency exceeds prospect urgency window, unless pricing authority is delegated.",prediction:"Deals requiring approval will have 50%+ higher ghost rate than standard pricing.",intervention:"Delegate discount authority to frontline managers up to 15%.",metric:"Ghost rate + cycle time by discount approval required vs standard pricing."},allowed:["Internal latency kills momentum","Authority too centralized"],red_herrings:["Prospects price sensitive","Sales needs urgency"],fatal:["MISSED_LATENCY"]},
+  {id:"C2",domain:"Capital",difficulty:"Mixed",title:"Growth That Loses Money",evidence:["Enterprise deals closing","Revenue increasing","Support tickets per account triple","CS headcount rising","Gross margin declining"],ground_truth:{mechanism:"Negative unit economics masked by topline growth",model:"Growth destroys value when marginal customers cost more to serve than they return, unless ICP is constrained by profitability.",prediction:"Next quarter gross margin will decline another 5-10% if enterprise segment grows.",intervention:"Add profitability constraint to ICP: segment must have >60% gross margin.",metric:"Gross margin by segment, support cost per ARR, LTV by customer size."},allowed:["Negative unit economics","Support cost overwhelms margin"],red_herrings:["CS inefficiency only","Just scaling pain"],fatal:["AGGREGATION_ERROR"]},
+  {id:"A1",domain:"Archetype",difficulty:"Easy",title:"Inbound Researcher",evidence:["Inbound demo request","Asks detailed feature questions","No timeline mentioned","No budget clarity","Disappears after demo"],ground_truth:{mechanism:"Research-stage prospect without urgency/authority",model:"Inbound leads stall because they enter before problem/budget ownership exists, unless urgency is tied to an external deadline.",prediction:"Inbound leads without deadline will have <25% progression to step 2.",intervention:"Ask deadline + cost-of-delay in first 5 minutes; disqualify if absent.",metric:"Step-2 progression rate segmented by presence of external deadline."},allowed:["Evaluation role without purchase authority","Curiosity-driven engagement"],red_herrings:["Demo quality","Pricing","Follow-up cadence"],fatal:["MIND_READING","CAUSAL_LEAP"]}
+];
+
+function PMRTrainer(){
+  const[view,setView]=useState('dashboard');
+  const[selectedScenario,setSelectedScenario]=useState(null);
+  const[completedScenarios,setCompletedScenarios]=useState([]);
+  const[allAttempts,setAllAttempts]=useState([]);
+
+  useEffect(()=>{
+    const saved=S.get('completed_scenarios');
+    const attempts=S.get('all_attempts');
+    if(saved)setCompletedScenarios(saved);
+    if(attempts)setAllAttempts(attempts);
+  },[]);
+
+  const startScenario=scenario=>{
+    setSelectedScenario(scenario);
+    setView('scenario');
+  };
+
+  const recordAttempt=(scenarioId,score,errors,breakdown)=>{
+    const attempt={
+      scenarioId,
+      score,
+      errors,
+      breakdown,
+      timestamp:Date.now()
+    };
+    const updated=[...allAttempts,attempt];
+    setAllAttempts(updated);
+    S.set('all_attempts',updated);
+  };
+
+  const completeScenario=(scenarioId,score,errors,breakdown)=>{
+    recordAttempt(scenarioId,score,errors,breakdown);
+    const completed=[...completedScenarios,{id:scenarioId,score,timestamp:Date.now()}];
+    setCompletedScenarios(completed);
+    S.set('completed_scenarios',completed);
+  };
+
+  return <div style={{minHeight:'100vh'}}>
+    <header className="header">
+      <div className="container py-4">
+        <div>
+          <h1 className="text-xl font-bold gradient-text">PMR TRAINING</h1>
+          <p className="text-xs text-gray-600 mt-1">Personal Model Repository</p>
+          
+          <div className="nav-tabs">
+            <button onClick={()=>setView('dashboard')} className={view==='dashboard'?'active':''}>Scenarios</button>
+            <button onClick={()=>setView('my-models')} className={view==='my-models'?'active':''}>My Models</button>
+            <button onClick={()=>setView('calibration')} className={view==='calibration'?'active':''}>Calibration</button>
+            <button onClick={()=>setView('study-guide')} className={view==='study-guide'?'active':''}>Study Guide</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main className="container py-8">
+      {view==='dashboard'&&<Dashboard scenarios={SCENARIOS} completedScenarios={completedScenarios} onStart={startScenario}/>}
+      {view==='my-models'&&<MyModels scenarios={SCENARIOS} completedScenarios={completedScenarios}/>}
+      {view==='calibration'&&<Calibration scenarios={SCENARIOS} allAttempts={allAttempts}/>}
+      {view==='study-guide'&&<StudyGuide/>}
+      {view==='scenario'&&<ScenarioView scenario={selectedScenario} onComplete={(score,errors,breakdown)=>{completeScenario(selectedScenario.id,score,errors,breakdown);setView('dashboard')}} onBack={()=>setView('dashboard')}/>}
+    </main>
+  </div>
+}
+
+function Dashboard({scenarios,completedScenarios,onStart}){
+  const getStatus=id=>completedScenarios.find(c=>c.id===id);
+  
+  return <div className="max-w-4xl mx-auto space-y-8">
+    <div className="card-focus">
+      <h2 className="text-2xl font-bold gradient-text mb-4">PERSONAL MODEL REPOSITORY</h2>
+      <p className="text-sm text-gray-600 mb-4">Build models that predict reality. Test them. Keep what works. This is how operators think.</p>
+      <div className="grid md:grid-cols-2 gap-4 text-xs">
+        <div><span className="text-gray-500">Observation:</span> <span className="text-purple-600 font-bold">Raw facts only</span></div>
+        <div><span className="text-gray-500">Mechanism:</span> <span className="text-purple-600 font-bold">Why it happens</span></div>
+        <div><span className="text-gray-500">Model:</span> <span className="text-purple-600 font-bold">X because Y, unless Z</span></div>
+        <div><span className="text-gray-500">Prediction:</span> <span className="text-purple-600 font-bold">Falsifiable forecast</span></div>
+        <div><span className="text-gray-500">Intervention:</span> <span className="text-purple-600 font-bold">One test</span></div>
+        <div><span className="text-gray-500">Metric:</span> <span className="text-purple-600 font-bold">Leading indicator</span></div>
+      </div>
+    </div>
+
+    <div>
+      <div className="flex items-center justify-between mb-4">
+        <h3 className="text-lg font-bold text-gray-700">Training Scenarios</h3>
+        <div className="text-xs text-gray-500">{completedScenarios.length}/{scenarios.length} completed</div>
+      </div>
+
+      <div className="space-y-4">
+        {scenarios.map(s=>{
+          const status=getStatus(s.id);
+          return <button key={s.id} onClick={()=>onStart(s)} className={status?'card-scenario card-completed':'card-scenario'}>
+            <div className="flex items-start justify-between mb-2">
+              <div>
+                <div className="text-xs uppercase font-bold" style={{color:'#a78bfa'}}>{s.domain} • {s.difficulty}</div>
+                <h4 className="text-lg font-bold mt-1 text-gray-700">{s.title}</h4>
+              </div>
+              {status&&<div className="score-badge score-pass">✓ {status.score}/35</div>}
+            </div>
+            <div className="text-sm text-gray-500">{s.evidence.length} evidence cards</div>
+          </button>
+        })}
+      </div>
+    </div>
+  </div>
+}
+
+function StudyGuide(){
+  const[activeLevel,setActiveLevel]=useState(1);
+  const[expandedSection,setExpandedSection]=useState(null);
+
+  const toggleSection=section=>{
+    setExpandedSection(expandedSection===section?null:section);
+  };
+
+  const levels=[
+    {age:13,label:"Level 1: The Basics",desc:"Learning how to notice patterns"},
+    {age:16,label:"Level 2: Adding Context",desc:"Understanding why things happen"},
+    {age:20,label:"Level 3: Professional",desc:"Building real models"},
+    {age:29,label:"Level 4: Operator",desc:"Systems thinking"},
+    {age:45,label:"Level 5: Expert",desc:"Strategic synthesis"}
+  ];
+
+  const content={
+    1:{
+      title:"Understanding PMR (Like You're 13)",
+      intro:"Imagine you're trying to figure out why your friends always ghost your group chat, or why you get in trouble for things your sibling gets away with, or why some YouTube videos blow up and others don't. PMR is just a fancy way of being a detective about patterns in real life.",
+      sections:[
+        {
+          title:"What is PMR?",
+          content:`PMR = Personal Model Repository. Think of it like your personal playbook of "if this, then that" rules that actually work in real life.
+
+Like in video games, you learn patterns:
+- If the boss raises his left hand, he's about to do the spin attack
+- If you see red barrels, they explode
+- If an enemy glows blue, use the ice spell
+
+PMR is the same thing, but for real life:
+- If someone texts during school hours, they won't reply until 3pm
+- If you ask a yes/no question, people avoid saying no directly
+- If you're asking for something big, timing matters
+
+The difference between you and most people? Most people just collect random experiences. You're going to build a tested library of patterns that actually predict what happens next.
+
+Your PMR is YOUR collection. Not something you read in a book. These are patterns YOU noticed, tested, and confirmed actually work.`
+        },
+        {
+          title:"Observation: Just The Facts",
+          content:`Rule #1 of being a good detective: separate what you SAW from what you THINK.
+
+BAD observations (these are opinions disguised as facts):
+❌ "Sarah was being weird today"
+❌ "My teacher doesn't like me"
+❌ "The new kid is shy"
+❌ "Mom was in a bad mood"
+
+GOOD observations (anyone watching would see the same thing):
+✓ "Sarah left me on read 3 times this week, replied to group chat but not my DM"
+✓ "Teacher called on me once in 4 classes this week, called on Jake 8 times"
+✓ "New kid sat alone at lunch, didn't speak in class, walked with head down"
+✓ "Mom said 'we'll talk later' twice when I asked about the party"
+
+The Test: If someone had a video recording, could they count/verify what you said? If yes, it's observation. If no, it's interpretation.
+
+Why this matters: If your starting point is wrong, everything after is garbage. "Sarah is weird" doesn't help. "Sarah ignores DMs but replies in group chats" - now you have something to work with.
+
+Practice exercise: Describe your last conversation with someone using ONLY things they said or did. No "they seemed..." or "they were being..." - just actual words and actions.`
+        },
+        {
+          title:"Mechanism: The 'Why' That Isn't Stupid",
+          content:`After you observe a pattern, you need to figure out WHY it happens. But not the fake why - the real why.
+
+Fake why (based on feelings/assumptions):
+❌ "Sarah ignores me because she doesn't like me anymore"
+❌ "Teacher doesn't call on me because they're mean"
+❌ "Mom said no because she hates fun"
+
+Real why (based on what people want, what stops them, or what they don't know):
+✓ "Sarah can't use her phone during school hours (constraint)"
+✓ "Teacher calls on students who raise their hand first (behavior)"
+✓ "Mom needs to check with Dad about car availability (information)"
+
+The Three Magic Questions for finding real mechanisms:
+
+1. INCENTIVES: What does this person get/avoid?
+   Example: Your friend cancels plans → they avoid awkward conversation of saying no earlier
+
+2. CONSTRAINTS: What's stopping them from doing something?
+   Example: Sarah doesn't reply → school has phone ban from 8am-3pm
+
+3. INFORMATION: What do they know/not know?
+   Example: You got in trouble → you didn't know the rule changed yesterday
+
+Most of the time, people aren't being "mean" or "weird" - they're responding to incentives, dealing with constraints, or acting on different information than you have.
+
+Common mistake: "They weren't serious" or "They weren't interested" - these are JUDGMENTS, not mechanisms. Dig deeper. What actual thing caused the behavior?`
+        },
+        {
+          title:"Model: One Sentence That Explains Everything",
+          content:`A model is your pattern compressed into one sentence that you can test.
+
+The Format: "X happens because Y, unless Z"
+
+Let's break it down:
+- X = the pattern you observed
+- Y = the mechanism (why it happens)
+- Z = the exception (when it doesn't happen)
+
+EXAMPLES:
+
+Pattern: Friends don't reply to texts during school
+Model: "Friends don't reply during school hours because phones are banned in class, unless it's an emergency"
+
+Pattern: Parents say yes to some requests, no to others
+Model: "Parents approve requests when they have advance notice and it doesn't conflict with existing plans, unless it costs money they didn't budget for"
+
+Pattern: Your videos get views when you post at certain times
+Model: "Videos get more views when posted between 6-8pm because that's when people scroll, unless it's Friday night when everyone's out"
+
+Why the "unless" part matters: It shows you understand when your model DOESN'T work. This makes it testable.
+
+Bad model (can't be tested): "People are nice when they're in a good mood"
+Good model (can be tested): "People are more helpful between 10am-12pm than 4pm-6pm, unless they're on a deadline"
+
+Your goal: Can you predict what happens based on your model? If you can't predict, it's not a model - it's just a description of what already happened.`
+        },
+        {
+          title:"Prediction: Prove You're Right (Or Wrong)",
+          content:`This is where most people fail. They make up explanations but never test them.
+
+A prediction is: "If my model is right, THIS SPECIFIC THING will happen next time"
+
+BAD predictions (too vague to test):
+❌ "People will probably reply more"
+❌ "It should work better"
+❌ "They might be more interested"
+
+GOOD predictions (specific, measurable, time-bound):
+✓ "Next week, texts sent during school hours (8am-3pm) will get less than 20% reply rate"
+✓ "If I ask Mom about weekend plans on Monday instead of Friday, approval rate will be above 70%"
+✓ "Videos posted between 6-8pm will get 3x more views in first hour than videos posted at 2pm"
+
+The prediction formula:
+1. Specific outcome (what will happen)
+2. Specific number (how much)
+3. Specific timeframe (when you'll know)
+
+Example: "Next 5 times I ask a question in the first 10 minutes of class, I'll get called on at least 3 times"
+
+Why numbers matter: "More" and "better" are useless. You need to be able to say "I was right" or "I was wrong" clearly.
+
+The most important part: You NEED to be able to be wrong. If you can't be wrong, you're not making a prediction - you're just making excuses ahead of time.
+
+After one week, you check: Were you right? If yes, keep using the model. If no, your model is broken - fix it or throw it out.`
+        },
+        {
+          title:"Putting It All Together: Your First Model",
+          content:`Let's build a complete model from scratch:
+
+STEP 1 - OBSERVE (Just facts):
+"I asked 10 people to hang out this month. 3 said yes immediately. 4 said 'maybe' then never followed up. 3 said they were busy. Average reply time: 2 hours for yes, 8 hours for maybe, 4 hours for no."
+
+STEP 2 - MECHANISM (Real why):
+"People say 'maybe' instead of 'no' because direct rejection feels rude. They delay responding to 'maybe' because they're hoping I'll forget or make other plans."
+
+STEP 3 - MODEL (One sentence):
+"People who reply with 'maybe' won't follow up because they're avoiding saying no directly, unless I provide a specific date/time that forces a clear answer"
+
+STEP 4 - PREDICTION (Testable):
+"Next 5 times someone says 'maybe', if I don't provide a specific date within 24 hours, zero will follow up. If I do provide a specific date, at least 2 will give me a clear yes/no."
+
+STEP 5 - TEST IT:
+Actually do it. Track the results. Be honest about what happened.
+
+STEP 6 - REVIEW:
+After 2 weeks: Was I right? 
+- If yes: Model validated, keep using it
+- If no: Model broken, figure out what I missed
+
+This is how you turn experiences into knowledge that travels. Most people just remember "people flaked on me" - you have a tested model about how commitments actually work.
+
+Do this once per week. After one year, you'll have 52 tested models. After 3 years, you'll see patterns other people can't see.`
+        }
+      ]
+    },
+    2:{
+      title:"Adding Nuance (Like You're 16)",
+      intro:"You're starting to see that the same situation can mean totally different things depending on context. Someone saying 'I'm fine' might actually be fine, or they might be the opposite of fine. PMR helps you figure out which one, based on patterns, not guessing.",
+      sections:[
+        {
+          title:"Why Models Beat Advice",
+          content:`Everyone gives advice. Parents, friends, teachers, the internet. Most advice is useless because it doesn't tell you WHEN it works.
+
+Generic advice:
+- "Just be yourself!"
+- "Confidence is key"
+- "Hard work pays off"
+- "Follow your passion"
+
+These might be true sometimes. But when? That's what a model tells you.
+
+ADVICE: "Just be yourself"
+MODEL: "Authenticity builds trust when you already have social proof, unless you're in active status competition where conformity signals group fit"
+
+See the difference? The model tells you WHEN "be yourself" works (when you're established) and when it doesn't (when you're new and need to fit in first).
+
+Another example:
+
+ADVICE: "Speak up in class to show you're smart"
+MODEL: "Speaking up increases teacher perception when your comment adds value to discussion, unless you're interrupting or asking something that was just explained"
+
+The model version tells you:
+- When to speak (when you have something valuable)
+- When not to speak (when you're interrupting or weren't paying attention)
+
+Practice: Take any advice you've heard and turn it into a model with "when it works" and "when it doesn't" conditions.`
+        },
+        {
+          title:"Observation: Counting, Not Just Noticing",
+          content:`At 13, you learned to separate facts from feelings. At 16, you need to start counting things.
+
+LEVEL 1 (13-year-old observation):
+"People ghosted me this week"
+
+LEVEL 2 (16-year-old observation):
+"5 out of 7 people I messaged didn't reply within 24 hours. The 2 who replied both responded in under 1 hour. The 2 who replied fast were both people I'd messaged before. The 5 who ghosted were all new conversations I initiated."
+
+See the layers you can add:
+1. Count total (7 messages)
+2. Count outcomes (5 ghost, 2 reply)
+3. Measure timing (1 hour vs 24+ hours)
+4. Segment by variable (existing relationship vs new)
+
+Now you can ask better questions:
+- Is the pattern about response rate (2/7 = 28%)?
+- Or is it about WHO responds (existing contacts)?
+- Or is it about timing (fast yes, slow no)?
+
+You can't build good models from "people ghosted me." You CAN build good models from "5/7 new-contact messages got no response within 24hr vs 2/2 existing-contact messages got responses under 1hr."
+
+Counting forces you to see variance. Variance is where the real patterns hide.
+
+Another example:
+
+BAD: "I do badly on tests"
+GOOD: "My last 6 test scores: Math 85%, English 72%, History 91%, Science 68%, Math 88%, English 70%. Pattern: Math scores improving (85→88), English scores stable-low (72→70), History high (91), Science low (68)."
+
+Now you can build models about WHICH subjects and WHY, instead of "I'm bad at tests" which is useless.
+
+Exercise: Pick something that happened this week. Describe it with at least 3 numbers or counts.`
+        },
+        {
+          title:"Mechanism: Beyond Surface Explanations",
+          content:`Most people stop at the first explanation. You need to go at least two levels deeper.
+
+SURFACE LEVEL (everyone stops here):
+Pattern: Your friend cancels plans last minute
+Explanation: "They're flaky"
+
+SECOND LEVEL (better):
+Pattern: Friend cancels plans last minute
+Mechanism: "They overcommit because saying 'no' upfront feels rude, then cancel when calendar conflict appears"
+
+THIRD LEVEL (best):
+Pattern: Friend cancels plans last minute
+Mechanism: "They prioritize avoiding awkward 'no' conversation over calendar accuracy because immediate social comfort > future reliability, unless canceling costs them more than the initial 'no' would have"
+
+The deeper you go, the more predictive power you have.
+
+Let's break down mechanism types:
+
+1. INCENTIVE-BASED:
+What does the person get/avoid by doing this?
+Example: Friend cancels → avoids confrontation now, pays small social cost later (calculation: worth it)
+
+2. CONSTRAINT-BASED:
+What's physically/socially/informationally blocking them?
+Example: Can't reply during school → phone literally confiscated if used
+
+3. INFORMATION-BASED:
+What do they know/not know that drives the behavior?
+Example: You got in trouble for something → rule changed but you weren't informed
+
+4. RISK-BASED:
+What are they afraid of? What's the downside they're avoiding?
+Example: Friend doesn't ask someone out → fears public rejection more than private regret
+
+Real scenario to practice:
+
+Pattern: "Teacher never calls on me even though I raise my hand"
+
+Surface: "Teacher doesn't like me"
+
+Deeper mechanisms to consider:
+- Teacher calls on students who raised hand FIRST (timing)
+- Teacher calls on students who haven't spoken yet (fairness distribution)
+- Teacher calls on students whose hands are up during specific question types (complexity matching)
+- Teacher calls on students sitting in specific zone of classroom (proximity bias)
+
+Test these! Sit in different spots, raise hand at different times, track when you get called on. Find the real mechanism, not the story you tell yourself.`
+        },
+        {
+          title:"Testing: How to Actually Know If You're Right",
+          content:`This is where 16-year-old you becomes dangerous. You stop accepting explanations and start demanding proof.
+
+The Testing Framework:
+
+1. STATE YOUR MODEL CLEARLY
+Bad: "I think people don't like direct messages"
+Good: "Personal DMs on Instagram get less than 30% response rate vs 60%+ response rate for replies to stories"
+
+2. MAKE IT FALSIFIABLE
+Ask: "What would prove me wrong?"
+If the answer is "nothing" - your model is garbage. Rebuild it.
+
+Example:
+Model: "My coach benches me because they don't like me"
+Falsifiable version: "If I score 15+ points in practice 3 times this week, I'll get at least 10 minutes of game time. If I don't, the issue isn't coach preference - it's my practice performance."
+
+3. RUN THE SMALLEST TEST POSSIBLE
+Don't reorganize your whole life. Change ONE thing.
+
+Example:
+Model: "Posts with questions get more engagement"
+Test: Next 5 posts, alternate: question, statement, question, statement, question. Track likes + comments for each.
+
+4. TRACK ACTUAL NUMBERS
+Not "it seemed to work better" - ACTUAL NUMBERS.
+- Post 1 (question): 23 likes, 8 comments
+- Post 2 (statement): 19 likes, 2 comments
+- Post 3 (question): 27 likes, 11 comments
+- Post 4 (statement): 21 likes, 3 comments
+- Post 5 (question): 25 likes, 9 comments
+
+Pattern: Questions average 25 likes + 9 comments. Statements average 20 likes + 2.5 comments. Questions get 4x more comments.
+
+5. BE WILLING TO BE WRONG
+If your model says X and reality says Y - reality wins. Always.
+
+Bad response to being wrong: "Well it should have worked"
+Good response to being wrong: "Model broken. What did I miss?"
+
+Example of being wrong:
+Model: "If I study the night before, I'll score 85%+"
+Test: Studied night before, scored 71%
+Discovery: Night-before studying works for memorization subjects (history) but not for application subjects (math). Need to rebuild model.
+
+New model: "Night-before studying works for recall-based tests (history, vocab), but application-based tests (math, science) need distributed practice over 3+ days"
+
+This is progression. You're not "failing" - you're learning which models are durable vs fragile.
+
+Practice scenario:
+Model: "If I text someone within 5 minutes of them posting a story, they'll reply"
+How would you test this? What would prove it wrong? What would you track?`
+        },
+        {
+          title:"When Models Break: Edge Cases & Exceptions",
+          content:`Every model has boundaries. Your job is finding them.
+
+Example Model: "People respond faster when you ask short questions vs long messages"
+
+When it works:
+✓ Casual conversations
+✓ Quick decisions (yes/no)
+✓ People you already know
+
+When it breaks:
+✗ Serious topics (short feels dismissive)
+✗ Complex questions (need context)
+✗ Professional settings (brevity looks careless)
+
+This is the "unless" clause in action. Your model isn't wrong - it's contextual.
+
+Full model: "People respond faster to short questions in casual contexts, unless the topic is serious/complex where brevity signals low investment"
+
+How to find your model's boundaries:
+
+1. TEST IN DIFFERENT CONTEXTS
+Try your model in different situations and see where it fails.
+
+Example: "Compliments make people like you"
+- Works: Genuine compliment about specific thing
+- Breaks: Obvious flattery, complimenting something they're insecure about, complimenting too frequently
+
+2. LOOK FOR REVERSALS
+When does the opposite happen?
+
+Example: "Asking for help makes you look weak"
+- Actually: Asking for help signals trust (strength) when you're asking someone competent
+- But: Asking for help on basic stuff signals incompetence
+
+3. FIND THE THRESHOLD
+At what point does the model flip?
+
+Example: "Persistence wins"
+- True: 2-3 follow-ups increases response rate
+- False: 8+ follow-ups = harassment
+
+The number matters. 2 follow-ups ≠ 10 follow-ups.
+
+4. SEGMENT BY TYPE
+Does the model work for Type A but not Type B?
+
+Example: "People who leave you on read aren't interested"
+- True for: Casual acquaintances, early dating
+- False for: Close friends (comfortable with async), busy professionals (reply in batches)
+
+Advanced concept: Your model might be right for the AVERAGE but wrong for the INDIVIDUAL.
+
+Example: "Videos posted at 6pm get more views"
+- True on average (6pm = peak scroll time)
+- False for: Your audience if they're international (different timezone), or night-shift workers (awake at 2am), or students (studying at 6pm)
+
+Segment your data. "On average" hides important patterns.
+
+By 16, you should be collecting enough data to know:
+- When your model works
+- When it breaks
+- What variables matter
+- What variables don't matter
+
+This is how you go from "I think X" to "I know X works in situation Y but not situation Z."`
+        }
+      ]
+    },
+    3:{
+      title:"Professional Application (Like You're 20)",
+      intro:"You're starting your career. Everyone around you is accumulating 'experience' - which means they're collecting random stories they'll repeat for 40 years. You're going to build a tested model repository that compounds. This is how you become dangerous fast.",
+      sections:[
+        {
+          title:"Models vs Experience: The Difference That Matters",
+          content:`Most people have 1 year of experience repeated 10 times. You're going to have 10 years of models that compound.
+
+What everyone else does:
+Year 1: Learn the job, collect some stories
+Year 2-10: Repeat year 1, tell those stories to new people
+Year 11: "I have 10 years of experience"
+
+What you're doing:
+Year 1: Extract 52 tested models (1 per week)
+Year 2: Extract 52 more models, improve Year 1 models based on new data
+Year 3: 156 models, cross-domain pattern recognition emerging
+Year 5: 260+ models, seeing connections others miss
+Year 10: 520+ models, automatic pattern matching, predictive accuracy
+
+The difference:
+
+STORY-BASED LEARNING:
+"I closed a big deal once by being really persistent. The prospect kept saying no but I kept following up and eventually they said yes. Persistence works!"
+
+Problem: Useless in new situation. You don't know WHEN persistence works vs when it's harassment. You just have a story.
+
+MODEL-BASED LEARNING:
+"Deals close when urgency exceeds friction, unless budget doesn't exist. Persistence works when it's reactivating dormant urgency, not when it's creating urgency that doesn't exist. I tested this over 30 deals: 15 with pre-existing urgency + 15 without. High-persistence on existing-urgency deals: 73% close rate. High-persistence on no-urgency deals: 7% close rate + damaged relationship."
+
+See the difference? One is a story. One is a transferable framework that works in new situations.
+
+Your goal at 20: Stop collecting stories, start extracting models.
+
+Every week ask: "What pattern did I see 3+ times that I can test?"
+
+Not: "What interesting thing happened?"
+But: "What repeated, testable pattern emerged?"`
+        },
+        {
+          title:"Observation: Evidence-Based Pattern Recognition",
+          content:`At 20, you're in a professional environment. "I think" doesn't cut it anymore. You need evidence.
+
+LEVEL 1 (useless):
+"Leads aren't converting well this month"
+
+LEVEL 2 (better):
+"Conversion rate is 23% this month vs 45% last quarter"
+
+LEVEL 3 (actionable):
+"Conversion rate dropped from 45% to 23%. When segmented by source:
+- Paid search: 12% (down from 38%)
+- Referrals: 67% (stable from 65%)
+- Organic: 31% (down from 48%)
+
+Pattern: Paid search decay is driving aggregate drop. Referrals unaffected."
+
+Now you can build a model about paid search quality, not "leads are bad."
+
+The Professional Observation Framework:
+
+1. COMPARE TO BASELINE
+Not "this is low" - "this is 40% below historical average"
+
+2. SEGMENT BY VARIABLE
+Overall conversion hiding source-level variance? Segment by source.
+Average deal size hiding distribution? Look at median + percentiles.
+
+3. TRACK OVER TIME
+One data point is noise. Trend over 4+ weeks is signal.
+
+4. CONTROL FOR CONFOUNDS
+Did conversion drop? Or did you change something (new messaging, different ICP, pricing shift)?
+
+Real scenario:
+
+You're in sales. You notice: "Discovery calls aren't converting to next steps"
+
+Level 1 observation: "People aren't interested"
+Level 3 observation: "Discovery call → next step conversion:
+- This month: 34%
+- Last month: 58%
+- Segment by rep: Rep A: 71%, Rep B: 48%, Rep C: 19%
+- Segment by call length: <20min: 12%, 20-35min: 67%, >35min: 31%
+- Common pattern in failed calls: No explicit next step calendared during call (89% of fails), vs clear calendar invite sent during call (78% of successes)"
+
+Now you have something. The issue isn't "interest" - it's behavior during the call (calendaring next step vs vague "we'll follow up").
+
+This is how professionals operate. Count everything. Segment everything. Compare to baseline. Find the variable that matters.`
+        },
+        {
+          title:"Mechanism: First Principles Thinking",
+          content:`Stop accepting surface explanations. Go one level deeper every time.
+
+Professional Example 1: Sales
+
+SURFACE EXPLANATION:
+"Customers don't buy because price is too high"
+
+FIRST PRINCIPLES:
+"Price objection" is what people SAY. Why do they say it?
+
+Possible mechanisms:
+1. Perceived value < price (value communication failure)
+2. Budget exists but allocated elsewhere (priority problem)
+3. Budget doesn't exist (qualification failure)
+4. Price is proxy for risk (no social proof)
+5. Price is negotiation tactic (testing your flexibility)
+
+How to find the real mechanism:
+- If you drop price 20% and they still don't buy → not price
+- If they ask "who else uses this?" → risk/social proof issue
+- If they say "check back next quarter" → budget timing
+- If they say "I need to think about it" → value unclear
+
+Test: "If I could show you 3 companies like yours who got X result in Y timeframe, does price work at current level?"
+
+If yes → it was social proof, not price
+If no → dig deeper
+
+Professional Example 2: Operations
+
+SURFACE EXPLANATION:
+"New hires aren't performing well after training"
+
+FIRST PRINCIPLES:
+What does "aren't performing well" actually mean? Measure it.
+
+Observation:
+Week 1-2: New hire performance = 85% of target
+Week 3-6: New hire performance drops to 45% of target
+Week 7+: Stays at 45-50%
+
+Why the cliff at week 3? What changes?
+
+Mechanism discovery:
+- Week 1-2: Shadow experienced rep (learning from expert)
+- Week 3: Solo work begins (no more shadowing)
+- Week 3+: Relying on documentation (which is incomplete)
+
+Actual mechanism: "Performance decays when success depends on tribal knowledge that isn't documented. Shadowing transfers some knowledge, but not all. The undocumented parts only emerge when working solo."
+
+Solution: Not "train harder" → document the tribal knowledge, especially the edge cases and exceptions that only come up in real situations.
+
+The First Principles Framework:
+
+1. Question the surface explanation
+"Customers don't buy because price is high" → Is price really the blocker?
+
+2. Look for alternative explanations
+What else could cause this behavior?
+
+3. Test which mechanism is real
+Design experiment that proves/disproves each potential mechanism
+
+4. Find the incentive/constraint/information gap
+- What do people get/avoid? (incentive)
+- What's blocking them? (constraint)
+- What don't they know? (information)
+
+Most professional problems have 3-5 possible mechanisms. Your job is finding which one is real through testing, not guessing based on what sounds right.`
+        },
+        {
+          title:"The Weekly Model-Building Cadence",
+          content:`This is your systematic approach to getting better every week for the next 10 years.
+
+THE WEEKLY PROCESS:
+
+MONDAY - Pattern Identification
+Ask: "What pattern did I observe at least 3 times last week?"
+
+Don't pick the most interesting thing. Pick the most repeated pattern.
+
+Example:
+"7 demos last week. 5 asked 'who else uses this?' within first 10 minutes. The 2 who didn't ask had inbound referrals. The 5 who asked were cold outbound."
+
+TUESDAY - Mechanism Hypothesis
+Ask: "What mechanism could explain this pattern?"
+
+Bad: "Outbound leads are skeptical"
+Good: "Outbound leads lack social proof, so they seek peer validation to de-risk decision"
+
+WEDNESDAY - Model Formation
+Format: X happens because Y, unless Z
+
+Model: "Outbound demos trigger 'who else uses this' question because buyers need peer validation to de-risk, unless they came via referral where validation is built-in"
+
+THURSDAY - Prediction Design
+Ask: "If this model is true, what should happen next week?"
+
+Prediction: "Next 10 outbound demos, if I proactively share 2-3 customer examples in first 5 minutes, 'who else uses this' question won't come up OR will come up later in conversation after value is established. Success metric: Question delayed to after minute 15 in 7+ out of 10 calls."
+
+FRIDAY - Intervention Planning
+Ask: "What single thing will I change to test this?"
+
+Intervention: "In next 10 outbound demos, I will share 2-3 relevant customer examples with metrics in first 5 minutes. In next 5 inbound demos, I won't (control group)."
+
+NEXT MONDAY - Review
+Ask: "Was I right?"
+
+Results:
+- Outbound with early social proof: 8/10 either didn't ask or asked after minute 15
+- Outbound control (no early social proof): Still asked in first 10 min
+- Inbound referral: Never asked
+
+Conclusion: Model validated. Early social proof reduces/delays skepticism question.
+
+Action: Make it standard practice. Add 2-3 customer examples to first 5 minutes of outbound demo flow.
+
+Update model: "Outbound demos trigger early 'who else uses this' question because buyers need peer validation. Providing 2-3 relevant examples with metrics in first 5 minutes satisfies this need in 80% of cases."
+
+THE COMPOUND EFFECT:
+
+Week 1: 1 model tested
+Month 1: 4 models tested
+Quarter 1: 12 models tested
+Year 1: 52 models tested
+Year 3: 156 models tested
+
+After 3 years, you have 156 tested beliefs about how your domain works. Your peers have vibes and stories.
+
+This is the difference between someone with 3 years experience and someone with 1 year of experience repeated 3 times.`
+        },
+        {
+          title:"Intervention Design: Running Clean Tests",
+          content:`Most people change 10 things at once then claim "it worked." You can't learn from that.
+
+Professional intervention rules:
+
+RULE 1: CHANGE ONE VARIABLE
+Bad: "I'm going to improve my emails by rewriting subject line, body copy, CTA, and timing"
+Good: "I'm going to test subject line only. Everything else stays constant."
+
+Why: If you change 4 things and results improve, which one mattered? You don't know. You learned nothing.
+
+RULE 2: MAKE IT BINARY
+Bad: "Try to be more persuasive in calls"
+Good: "Ask about budget in first 10 minutes of every call"
+
+One is measurable (did you ask or not?). One is vague (what counts as "more persuasive"?).
+
+RULE 3: YOU MUST CONTROL IT
+Bad: "Market conditions will improve"
+Good: "I will send follow-up within 24 hours instead of 48 hours"
+
+You can't control market conditions. You can control your follow-up timing.
+
+RULE 4: TRACK LEADING INDICATORS
+Bad: "Measure revenue this quarter"
+Good: "Measure reply rate, meeting rate, opp creation rate this week"
+
+Revenue is too late. By the time you see it, you can't course-correct. Leading indicators let you adjust quickly.
+
+REAL EXAMPLES:
+
+Example 1 - Sales Email Test
+Model: "Emails with specific value prop in subject line get higher open rates than generic subject lines"
+
+Bad intervention: "Write better subject lines"
+Good intervention: "Next 50 emails: 25 with specific value ('Reduce churn by 23%'), 25 with generic ('Quick question'). Everything else identical. Track open rate."
+
+Measure: Open rate by subject type
+
+Example 2 - Discovery Call Test
+Model: "Calls where I ask about timeline in first 5 minutes have higher next-step conversion"
+
+Bad intervention: "Run better discovery calls"
+Good intervention: "Next 20 discovery calls: 10 where I ask 'what's your timeline for solving this?' within first 5 minutes, 10 where I don't ask until later. Track: next step scheduled Y/N"
+
+Measure: % with next step scheduled
+
+Example 3 - Demo Flow Test
+Model: "Demos that start with customer story convert better than demos that start with features"
+
+Bad intervention: "Improve demo quality"
+Good intervention: "Next 20 demos: 10 start with '3 companies like yours saw X result', 10 start with product walkthrough. Track: stage 2 progression rate"
+
+Measure: % that progress to stage 2
+
+THE CONTROL GROUP:
+
+Sometimes you need to compare A vs B directly.
+
+Week 1: Test A on all opportunities
+Week 2: Test B on all opportunities
+Compare results
+
+Or:
+
+Alternate: A, B, A, B, A, B
+Track: Does A outperform B consistently?
+
+The goal: Isolate cause from effect. Change one thing. Measure one outcome. Learn what actually works vs what you think works.
+
+After 52 weeks of clean tests, you'll know what drives results in your domain. Everyone else will still be guessing.`
+        }
+      ]
+    },
+    4:{
+      title:"Operator Thinking (Like You're 29)",
+      intro:"You've been working 7-9 years. You've seen some cycles. You're starting to see the matrix - the same patterns repeating across different companies, different teams, different situations. PMR is how you formalize that pattern recognition and turn it into leverage.",
+      sections:[
+        {
+          title:"Systems vs Stories: How Operators Think Differently",
+          content:`By 29, you've sat through hundreds of meetings where people tell stories to explain results. Operators don't do this. Operators build systems models.
+
+STORY THINKING (how most people explain things):
+"Q3 was bad because the market shifted"
+"We lost that deal because the champion left"
+"Performance is down because the team isn't motivated"
+
+These are narratives. They feel satisfying. They explain nothing.
+
+SYSTEMS THINKING (how operators explain things):
+"Q3 pipeline declined 40% because:
+1. Paid search budget increased 3x in Q2 without ICP filtering update
+2. This drove MQL volume up 180% but quality down (lead score <40 went from 15% to 62%)
+3. SDR team, incentivized on meetings booked not quality, converted low-quality MQLs to meetings
+4. AE team spent time on unqualified opps, causing qualified opp response time to increase from 4hrs to 18hrs
+5. Qualified prospects went cold during delay, stage 2 conversion dropped from 67% to 41%
+6. Result: Pipeline volume up, quality down, conversion collapsed"
+
+The story version ("market shifted") gives you zero interventions.
+
+The systems version gives you 5 intervention points:
+1. Add ICP filtering to paid search targeting
+2. Adjust MQL scoring threshold
+3. Add quality modifier to SDR comp
+4. Increase AE headcount or implement qualification gate
+5. Add response-time SLA with alerts
+
+This is the difference. Story thinking is retrospective and useless. Systems thinking is diagnostic and actionable.
+
+The Systems Thinking Framework:
+
+1. IDENTIFY THE OUTPUT METRIC THAT CHANGED
+Not "things are bad" - "stage 2 conversion dropped from 67% to 41%"
+
+2. MAP THE INPUTS THAT DRIVE THAT OUTPUT
+What feeds into stage 2 conversion?
+- Lead quality
+- SDR qualification rigor  
+- AE response time
+- Champion authority
+- Budget clarity
+
+3. MEASURE EACH INPUT OVER THE SAME TIMEFRAME
+Which inputs changed when output changed?
+
+4. FIND THE ROOT CAUSE
+Which input changed first? What caused that input to change?
+
+5. TRACE THE FEEDBACK LOOPS
+Did the change in X cause Y, which reinforced X? (Vicious cycle)
+Or did change in X cause Y, which dampened X? (Self-correcting)
+
+Example: Paid search volume increase → low quality leads → SDR metric gaming → AE time waste → response time increase → qualified deals lost → pipeline miss → pressure to hit number → more paid search spend → worse quality → cycle continues
+
+This is a REINFORCING LOOP making the problem worse.
+
+Operators see the whole system. Everyone else sees individual pieces and applies band-aids.`
+        },
+        {
+          title:"Observation: Cohort Analysis is Non-Negotiable",
+          content:`At 29, if you're looking at aggregate metrics without cohorts, you're lying to yourself.
+
+AGGREGATE VIEW (useless):
+"Conversion rate is 30%"
+
+COHORT VIEW (actual truth):
+"Aggregate conversion: 30%
+Q1 2024 cohort: 45%
+Q2 2024 cohort: 38%  
+Q3 2024 cohort: 18%
+Q4 2024 cohort: 22%"
+
+Something broke between Q2 and Q3. The aggregate (30%) hides this.
+
+Further segmentation:
+"Q3 cohort by source:
+- Organic: 52%
+- Referral: 61%
+- Paid search: 9%
+- Partner: 44%"
+
+Paid search is the problem. But if you only looked at aggregate (30%), you'd miss this completely.
+
+THE COHORT FRAMEWORK:
+
+1. TIME-BASED COHORTS
+Group by when they entered the funnel
+- January leads vs February leads vs March leads
+- Week 1 vs Week 2 vs Week 3
+
+Why: Identifies when something broke
+
+2. SOURCE-BASED COHORTS  
+Group by where they came from
+- Paid vs organic vs referral vs partner
+- Conference vs cold outbound vs inbound vs partner intro
+
+Why: Identifies which channel is broken
+
+3. SEGMENT-BASED COHORTS
+Group by characteristics
+- Company size: <50, 50-200, 200-1000, 1000+
+- Industry: Tech, Finance, Healthcare, Retail
+- Use case: Migration, Expansion, New deployment
+
+Why: Identifies which ICP works
+
+4. BEHAVIOR-BASED COHORTS
+Group by what they did
+- Engaged with pricing page Y/N
+- Requested demo vs self-serve trial
+- Multi-stakeholder vs single-threaded
+
+Why: Identifies which behaviors predict success
+
+REAL SCENARIO:
+
+You're analyzing why deal velocity slowed.
+
+AGGREGATE: "Average sales cycle is 47 days"
+
+USELESS. This tells you nothing.
+
+COHORTED:
+"Sales cycle by entry month:
+- Jan deals: 34 days avg
+- Feb deals: 38 days avg
+- Mar deals: 52 days avg
+- Apr deals: 61 days avg"
+
+Something changed in March. Dig deeper.
+
+"March cohort segmented by source:
+- Inbound: 41 days (normal)
+- Outbound: 73 days (spike)
+- Partner: 39 days (normal)
+- Conference: 44 days (normal)"
+
+Outbound is the problem. Deeper:
+
+"March outbound deals segmented by rep:
+- Rep A: 45 days (normal)
+- Rep B: 89 days (spike)
+- Rep C: 52 days (normal)
+- New Rep D: 94 days (spike)"
+
+Rep B and new Rep D are driving the spike. Why?
+
+"Rep B and Rep D deal analysis:
+- Both ramped in Feb (new to outbound motion)
+- Both booking demos with junior stakeholders (no budget authority)
+- Both missing economic buyer qualification
+- Result: Deals progress to stage 2, then stall for 30-40 days during internal budget approval process"
+
+ROOT CAUSE: New reps lack qualification rigor on economic buyer presence.
+
+SOLUTION: Not "deals are slow" → Add economic buyer qualification to first call, require budget authority confirmation before stage 2.
+
+This is cohort analysis. You can't get here from aggregates.
+
+After 7+ years, you should automatically segment every metric by:
+- Time
+- Source
+- Segment
+- Behavior
+
+Never trust an average. Always look at the distribution.`
+        },
+        {
+          title:"Mechanism: Incentives + Constraints Drive Everything",
+          content:`By 29, you've seen the same dysfunctions repeat across multiple companies. The mechanism is always: people respond to incentives and constraints.
+
+THE INCENTIVE + CONSTRAINT FRAMEWORK:
+
+People do what they're rewarded for, within what's possible, avoiding what's punished.
+
+Formula: Behavior = (Incentives - Penalties) × Constraints
+
+Example 1: End-of-Month Pipeline Spike
+
+OBSERVATION:
+Last 5 days of month: 40% of monthly meetings booked
+Quality of those meetings: 38% lower stage-2 conversion
+
+SURFACE EXPLANATION:
+"SDRs are gaming the system"
+
+MECHANISM:
+- SDR comp = meetings booked (incentive)
+- No penalty for low-quality handoffs (missing constraint)
+- Quota deadline approaching (temporal constraint creates urgency)
+- Result: Rational behavior is book anything that moves to hit quota
+
+SOLUTION:
+Not "train SDRs better" → Fix the incentive structure
+- Option A: Add quality modifier (% of meetings that reach stage 2)
+- Option B: Add penalty for meetings that no-show or immediately disqualify
+- Option C: Measure SDR→AE satisfaction score, tie to comp
+
+Example 2: Feature Bloat
+
+OBSERVATION:
+Product has 147 features. Customers use average of 8. Customer confusion increasing. Support tickets up 60%.
+
+SURFACE EXPLANATION:
+"Product team is building too much"
+
+MECHANISM:
+- PM comp tied to shipped features (incentive)
+- No cost for complexity (missing constraint)
+- Loud customers get prioritized (incentive: avoid escalation)
+- Result: Rational behavior is build everything requested
+
+SOLUTION:
+Not "build less" → Fix the incentive structure
+- Measure adoption rate + retention impact of features shipped
+- Tie PM comp to activation + retention, not feature count
+- Add complexity budget (can only add feature if you remove one)
+
+Example 3: Discounting Spiral
+
+OBSERVATION:
+Average discount increased from 8% to 23% over 6 months. Deal velocity unchanged. Margins compressed.
+
+SURFACE EXPLANATION:
+"Sales reps are too eager to discount"
+
+MECHANISM:
+- Rep comp = revenue (incentive to close)
+- No penalty for margin erosion (missing constraint)
+- Discount authority up to 25% (constraint: allowed to discount heavily)
+- Quarterly quota pressure (incentive: hit number this quarter)
+- Result: Rational behavior is discount to certainty
+
+SOLUTION:
+Not "train on value selling" → Fix the incentive structure
+- Reduce discount authority to 10%
+- Require VP approval for 10-20%
+- Add margin component to comp (80% base comp + 20% margin multiplier)
+- Result: Rep now has incentive to protect margin
+
+THE DIAGNOSTIC QUESTIONS:
+
+When you see dysfunction, ask:
+
+1. What is this person/team rewarded for?
+2. What are they penalized for?
+3. What constraints limit their behavior?
+4. What information do they have access to?
+5. What's their time horizon (daily/monthly/quarterly/yearly)?
+
+Most organizational problems are incentive problems disguised as people problems.
+
+"The sales team isn't motivated" → No, the comp plan rewards activity not outcomes
+"The product team doesn't listen to customers" → No, PMs are measured on shipped features not customer success
+"The support team is slow" → No, they're measured on ticket volume not resolution quality
+
+Fix the incentives. Behavior will follow.
+
+After 7+ years, you should be able to look at any repeated behavior and reverse-engineer the incentive structure driving it.`
+        },
+        {
+          title:"Model Validation: Backtesting vs Forecasting",
+          content:`Junior people build models that explain the past. Operators build models that predict the future.
+
+BACKTEST (everyone can do this):
+"Our Q3 pipeline miss happened because paid search quality degraded"
+
+This explains what already happened. Congratulations, you have hindsight.
+
+FORECAST (this is the real test):
+"If paid search quality is degrading (avg lead score dropping), I predict:
+- Next month's MQL→SQL conversion will be <18% (currently 24%)
+- SDR→AE handoff satisfaction will drop below 6/10
+- Stage 2 progression will be <35% for paid search cohort
+- Time to close will increase by 15+ days for paid deals"
+
+Now you're making falsifiable predictions. In 30 days, you'll know if your model is right.
+
+THE VALIDATION FRAMEWORK:
+
+LEVEL 1 - Historical Fit
+Does your model explain past data?
+"This model explains why Q3 was bad" ✓
+
+LEVEL 2 - Out-of-Sample Test  
+Does your model work on data it wasn't built from?
+"This model, built on Q1-Q2 data, correctly predicts Q3 outcomes" ✓✓
+
+LEVEL 3 - Forward Prediction
+Does your model predict what will happen next?
+"This model says Q4 will show X pattern" → wait → check if true ✓✓✓
+
+LEVEL 4 - Intervention Test
+If you change X (based on model), does Y change as predicted?
+"Model says changing comp structure will reduce pipeline spike" → change it → measure ✓✓✓✓
+
+Most people stop at Level 1. Operators operate at Level 3-4.
+
+REAL EXAMPLE:
+
+Model: "Deals with 3+ stakeholders identified in discovery have 2x higher close rate, unless buying committee >5 people (then close rate drops to 0.4x)"
+
+LEVEL 1 - Backtest:
+Review last 100 closed-won deals:
+- 1-2 stakeholders: 34% close rate
+- 3-4 stakeholders: 68% close rate  
+- 5+ stakeholders: 21% close rate
+
+Model fits historical data ✓
+
+LEVEL 2 - Out-of-Sample:
+Test model on different time period (last quarter vs this quarter):
+Same pattern holds ✓✓
+
+LEVEL 3 - Forward Prediction:
+Current pipeline: 40 opps
+- 12 have 3-4 stakeholders identified → predict 8 will close (68%)
+- 18 have 1-2 stakeholders → predict 6 will close (34%)
+- 10 have 5+ stakeholders → predict 2 will close (21%)
+
+Prediction: 16 total closes
+
+Actual result in 90 days: 17 closes (prediction error: 6%)
+
+Model validated ✓✓✓
+
+LEVEL 4 - Intervention:
+Change: Require 3-4 stakeholder identification before stage 2 advancement
+
+Prediction: Close rate will increase from 42% to 55%+
+
+Run for 1 quarter → Measure → Did it work?
+
+If yes: Model is durable, scale the intervention
+If no: Model is broken or intervention was wrong, debug
+
+THE COMPOUND EFFECT:
+
+Year 1-2: Building models, mostly backtesting
+Year 3-4: Models start predicting accurately  
+Year 5-7: Models guide decisions, interventions work
+Year 8+: You see patterns before they fully emerge, prevent problems before they happen
+
+This is expertise. Not "I've been doing this 10 years" but "I have 200+ validated models that predict reality."
+
+The difference between operator and amateur:
+- Amateur: "I think X might work"
+- Operator: "Based on 47 previous instances, X will work in scenario Y with 73% confidence, unless Z condition is present"`
+        },
+        {
+          title:"Leading Indicators: Seeing Problems Before They're Unfixable",
+          content:`Lagging indicators tell you you're dead. Leading indicators tell you you're dying while you can still do something about it.
+
+THE INDICATOR FRAMEWORK:
+
+LAGGING INDICATORS (too late to fix):
+- Revenue this quarter
+- Deals closed this month
+- Churn rate this period
+- CAC payback period
+
+Why lagging: By the time you see the number, the actions that caused it happened 30-90 days ago. You can't fix the past.
+
+LEADING INDICATORS (actionable now):
+- Pipeline velocity (time from stage 1 → stage 2)
+- Meeting → opportunity conversion rate
+- Response latency (how fast reps respond to inbound)
+- Stakeholder depth (avg # of contacts per deal)
+- Feature adoption rate (early signal of retention)
+- Support ticket trend (early churn signal)
+
+Why leading: These predict future outcomes. If they degrade, you can intervene before it shows up in revenue.
+
+REAL EXAMPLES:
+
+Example 1: Revenue is Lagging, Pipeline Velocity is Leading
+
+LAGGING:
+"Q4 revenue came in 30% below forecast"
+
+When did you know? December 31st.
+Can you fix it? No, Q4 is over.
+
+LEADING:
+"Pipeline velocity slowed in September:
+- Stage 1 → Stage 2: 12 days (was 7 days)
+- Stage 2 → Stage 3: 28 days (was 18 days)
+- Stage 3 → Close: 45 days (was 34 days)"
+
+When did you know? September.
+Can you fix it? Yes, you have October-November to intervene.
+
+Intervention: Identify bottleneck (stage 2 → stage 3 slowdown), add resources, tighten qualification.
+
+Example 2: Churn is Lagging, Engagement is Leading
+
+LAGGING:
+"Churn rate jumped to 8% this month"
+
+When did you know? End of month.
+Can you fix it? Those customers already churned.
+
+LEADING:
+"Feature usage in week 2 after onboarding dropped:
+- Login frequency: 4.2x/week (was 6.1x/week)
+- Core feature usage: 41% of customers (was 68%)
+- Support tickets in first 30 days: up 40%"
+
+When did you know? Week 2.
+Can you fix it? Yes, 50+ days before they churn.
+
+Intervention: Improve onboarding, add activation milestones, proactive CSM outreach.
+
+THE LEADING INDICATOR STACK:
+
+For Sales:
+1. Inbound volume (predicts pipeline 30 days out)
+2. Meeting → opp conversion (predicts pipeline quality)
+3. Stakeholder depth (predicts close rate)
+4. Response latency (predicts drop-off rate)
+5. Stage velocity (predicts revenue 60-90 days out)
+
+For Product:
+1. Time to first value (predicts activation)
+2. Feature adoption week 1 (predicts retention)
+3. Power user ratio (predicts expansion)
+4. Session frequency (predicts churn)
+5. NPS by cohort (predicts organic growth)
+
+For Operations:
+1. Utilization rate (predicts capacity constraint)
+2. Error rate (predicts quality issues)
+3. Cycle time (predicts throughput)
+4. Rework rate (predicts customer satisfaction)
+5. Backlog growth rate (predicts delivery delays)
+
+THE OPERATOR'S DASHBOARD:
+
+Lagging indicators: Check monthly (for reporting)
+Leading indicators: Check weekly (for action)
+
+Your job: Catch degradation in leading indicators before it becomes degradation in lagging indicators.
+
+If pipeline velocity is slowing in Week 1 of the quarter, you have 11 weeks to fix it before it shows up in revenue.
+
+If you wait until Week 12 to notice revenue is down, you have 0 weeks to fix it.
+
+This is the difference. Operators manage leading indicators. Amateurs react to lagging indicators.`
+        },
+        {
+          title:"Building Your Model Repository at Scale",
+          content:`By 29, if you've been doing weekly models for 7+ years, you should have 350+ tested models. This isn't a notebook. It's an operating system.
+
+THE REPOSITORY STRUCTURE:
+
+Organize by domain, not chronology:
+
+/Sales
+  /Prospecting (cold outbound patterns)
+  /Discovery (qualification patterns)
+  /Demo (conversion patterns)
+  /Negotiation (closing patterns)
+  /Objections (resistance patterns)
+
+/Operations
+  /Hiring (sourcing, interviewing, onboarding)
+  /Capacity (throughput, bottlenecks, scaling)
+  /Quality (error patterns, rework, standards)
+  /Process (workflow, handoffs, coordination)
+
+/Data
+  /Metrics (what to measure, what's noise)
+  /Dashboards (aggregate lies, cohort truth)
+  /Analysis (correlation vs causation)
+  /Forecasting (prediction models)
+
+/Negotiation
+  /Leverage (BATNA, alternatives, timing)
+  /Pricing (anchoring, discounting, value)
+  /Contracts (terms, conditions, risk)
+  /Multi-party (committees, consensus, politics)
+
+/Capital Allocation
+  /Investment (ROI, payback, risk)
+  /Headcount (when to hire, what to automate)
+  /Tools (build vs buy, switching costs)
+  /Opportunity cost (what you're not doing)
+
+Within each domain, models have:
+1. Pattern description
+2. Mechanism
+3. Model statement  
+4. Tested predictions
+5. Conditions when it works/breaks
+6. Confidence level (# of tests, success rate)
+
+Example Model Entry:
+
+MODEL: Discount Timing
+DOMAIN: Negotiation/Pricing
+PATTERN: Discount offered before value demonstrated results in lower close rate + higher discount expectation
+MECHANISM: Early discount signals price flexibility and low confidence in value prop
+MODEL STATEMENT: "Discounting before value anchoring reduces close rate because it signals negotiability, unless budget constraint is explicit and validated"
+TESTS: 47 deals over 18 months
+- Early discount (before demo): 34% close rate, 23% avg discount
+- Late discount (after value demo): 58% close rate, 11% avg discount
+- No discount: 62% close rate
+CONDITIONS:
+- Works: Complex B2B sales with demo/eval process
+- Breaks: Transactional sales with price-sensitive buyers
+CONFIDENCE: High (47 tests, 18mo period, pattern held)
+
+THE MAINTENANCE PROCESS:
+
+WEEKLY: Add new models as tested
+MONTHLY: Review recent models for patterns across patterns (meta-models)
+QUARTERLY: Deprecate models that stopped working (note why)
+YEARLY: Synthesize cross-domain connections
+
+After 7 years:
+- 350+ tested models
+- 50+ deprecated models (you know what stopped working and why)
+- 20+ meta-models (patterns about patterns)
+
+This is your edge. When someone asks "should we do X?" you don't guess. You check your repository:
+
+"We tested this 14 times over 3 years. Worked in 11 cases, failed in 3. The failures all had Y condition present. Does Y exist in current situation?"
+
+This is judgment. Not opinion, not gut feel. Tested truth.
+
+Everyone else: "Based on my experience, I think..."
+You: "Based on 47 tests over 18 months with 73% success rate, X works when Y is true unless Z is present"`
+        }
+      ]
+    },
+    5:{
+      title:"Strategic Synthesis (Like You're 45)",
+      intro:"You've built companies, lost companies, seen multiple cycles. The 29-year-old version of you knew how systems work. The 45-year-old version knows how systems evolve, decay, and break. PMR at this level isn't about optimizing the current game - it's about seeing which games are worth playing.",
+      sections:[
+        {
+          title:"The Meta-Model: Building Models About How Models Break",
+          content:`At 45, you're not just building models. You're building models about when models stop working.
+
+THE META-PATTERN:
+
+Every tactical model has a shelf life. Your job is knowing when to kill it.
+
+Example Meta-Model: "Arbitrage Collapse"
+
+PATTERN ACROSS DOMAINS:
+- Growth hack that works → competitors copy → advantage disappears
+- Hiring source that delivers → becomes known → quality degrades
+- Marketing channel that's cheap → others enter → costs spike
+- Sales motion that converts → buyers adapt → resistance increases
+
+MECHANISM:
+All arbitrage opportunities close as:
+1. Competition copies tactics (diffusion)
+2. Platform changes rules (adaptation)
+3. Audience becomes sophisticated (immunity)
+4. Economics shift (saturation)
+
+META-MODEL:
+"Tactics that depend on information asymmetry or market inefficiency work until the asymmetry closes, unless competitive moat is built before arbitrage window closes"
+
+This explains:
+- Why cold email worked in 2010, doesn't work in 2025
+- Why Facebook ads were cheap in 2012, expensive in 2018
+- Why referral programs drove growth in 2015, don't move needle in 2024
+- Why first-mover advantage exists but doesn't last
+
+STRATEGIC IMPLICATION:
+
+Don't build strategy on tactics. Build strategy on things that don't arbitrage away:
+- Relationships (deepen over time)
+- Reputation (compounds with consistency)
+- Judgment (improves with feedback loops)
+- Taste (can't be automated)
+- Network effects (strengthen with scale)
+
+Tactics get you to the game. Durables keep you in it.
+
+Another Meta-Model: "Solution Becomes Problem"
+
+PATTERN:
+- Hire specialists to solve problem → specialists create new complexity
+- Add process to reduce chaos → process becomes bureaucracy
+- Build tool to save time → tool maintenance becomes time sink
+- Grow team to increase output → coordination overhead kills productivity
+
+MECHANISM:
+Every solution has second-order effects. At scale, the solution's costs exceed original problem's costs.
+
+META-MODEL:
+"Solutions that worked at scale N fail at scale 10N because second-order effects dominate, unless governance mechanism prevents runaway complexity"
+
+This explains:
+- Why startups become corporate (process that enabled growth becomes constraint)
+- Why tools proliferate (each solves narrow problem, collectively create chaos)
+- Why meetings multiply (coordination solution becomes coordination problem)
+- Why headcount becomes deadcount (people hired to solve problems create new problems)
+
+STRATEGIC IMPLICATION:
+
+Every time you add something (person, process, tool), you're making a bet that primary benefit > second-order cost. At 45, you've seen enough to know: second-order costs always show up later than primary benefits. Plan for it.
+
+Third Meta-Model: "Optimization Brittleness"
+
+PATTERN:
+- Optimize for metric → metric becomes target → people game metric
+- Reduce variance → system becomes fragile → small shock breaks everything  
+- Eliminate redundancy → efficiency gains → resilience lost
+- Perfect the process → process becomes rigid → can't adapt to change
+
+MECHANISM:
+Optimization removes slack. Slack is what absorbs shocks and enables adaptation.
+
+META-MODEL:
+"Systems optimized for efficiency become fragile to variance, unless reserves/buffers are intentionally maintained"
+
+This explains:
+- Why just-in-time inventory fails during supply shocks
+- Why lean teams collapse during unexpected growth
+- Why perfect processes break when reality doesn't match assumptions
+- Why 100% utilization means zero capacity to handle spikes
+
+STRATEGIC IMPLICATION:
+
+Efficiency and resilience trade off. At 29, you optimize. At 45, you know when NOT to optimize.
+
+Keep slack:
+- Financial reserves (cash for unexpected)
+- Capacity buffers (headroom for spikes)
+- Process flexibility (can adapt when assumptions break)
+- Redundancy (backup systems, multiple paths)
+
+The meta-pattern of meta-patterns: Everything that works eventually stops working. Your job is knowing why, when, and what comes next.`
+        },
+        {
+          title:"Second and Third-Order Effects: What Happens After What Happens",
+          content:`Junior operators see first-order effects. Senior operators see the cascade.
+
+THE ORDER FRAMEWORK:
+
+FIRST-ORDER: Direct, immediate consequence
+SECOND-ORDER: Consequence of the consequence  
+THIRD-ORDER: Consequence of the second-order effect
+
+Real Example: Scaling SDR Team
+
+DECISION: Triple SDR headcount to increase pipeline
+
+FIRST-ORDER EFFECTS (everyone sees this):
+✓ More outbound activity
+✓ More meetings booked
+✓ Pipeline volume increases 2x
+
+SECOND-ORDER EFFECTS (operators see this):
+⚠ AE capacity becomes bottleneck (can't handle meeting volume)
+⚠ Response time increases (from 4 hours to 18 hours)
+⚠ Meeting quality drops (SDRs booking anything to hit quota)
+⚠ AE close rate drops (spending time on junk)
+
+THIRD-ORDER EFFECTS (senior operators see this):
+🔴 Top AEs leave (quota becomes unattainable due to junk pipeline)
+🔴 Institutional knowledge lost (best performers exit)
+🔴 Remaining AEs demoralized (watching best people leave)
+🔴 Training burden increases (replacing top talent with juniors)
+🔴 Sales culture degrades (from quality to volume)
+🔴 Customer acquisition cost increases (more effort per closed deal)
+🔴 Deal quality degrades (desperate AEs close bad-fit customers)
+🔴 Churn increases 6 months later (bad fits don't retain)
+
+The business didn't fail because you scaled SDRs. It failed because of the third-order effects nobody saw coming.
+
+THE DIAGNOSTIC FRAMEWORK:
+
+For every significant decision, ask:
+
+1. What happens immediately? (First-order)
+2. What does that cause? (Second-order)
+3. What does THAT cause? (Third-order)
+4. What feedback loops emerge? (Reinforcing or balancing)
+
+Example: Implementing Discount Approval Process
+
+FIRST-ORDER:
+✓ Discounts require VP approval
+✓ Discount frequency decreases
+✓ Margins improve
+
+SECOND-ORDER:
+⚠ Deal velocity slows (approval adds 3-5 days)
+⚠ Reps frustrated (bureaucracy increased)
+⚠ Quarterly pressure increases (fewer deals closing in time)
+⚠ End-of-quarter panic intensifies
+
+THIRD-ORDER:
+🔴 VP approves more discounts at quarter-end (pressure to hit number)
+🔴 Buyers learn to wait for quarter-end (discount expectation set)
+🔴 Deal timing becomes predictable (all closes last week of Q)
+🔴 Revenue becomes lumpy (feast/famine)
+🔴 Forecasting becomes impossible (can't predict weekly)
+🔴 Operations can't plan (spiky workload)
+
+You installed the approval process to reduce discounting. Third-order effect: Discounting concentrated at quarter-end, revenue became unpredictable, operations destabilized.
+
+Another Example: Hiring Specialists
+
+FIRST-ORDER:
+✓ Specialist expertise in role
+✓ Quality of work increases
+✓ Generalists can focus on their strengths
+
+SECOND-ORDER:
+⚠ Coordination overhead increases (specialists need context from each other)
+⚠ Handoffs multiply (work passes between specialists)
+⚠ Decision speed slows (need buy-in from multiple specialists)
+⚠ Communication complexity grows (n² connections)
+
+THIRD-ORDER:
+🔴 Organization becomes siloed (specialists only talk to own function)
+🔴 End-to-end ownership disappears (everyone owns piece, nobody owns outcome)
+🔴 Blame culture emerges (failures attributed to "other function")
+🔴 Process becomes rigid (can't change without coordinating all specialists)
+🔴 Innovation slows (cross-functional ideas require high coordination cost)
+🔴 Best people leave (frustrated by bureaucracy)
+
+You hired specialists to improve quality. Third-order effect: Lost ability to ship fast, culture degraded, top performers exited.
+
+THE PREVENTION FRAMEWORK:
+
+You can't prevent all second/third-order effects. But you can prepare:
+
+1. ANTICIPATE THE CASCADE
+"If we do X, what else moves?"
+
+2. DESIGN COUNTERMEASURES
+"If second-order effect Y emerges, we'll do Z"
+
+3. MONITOR LEADING INDICATORS
+"What early signal shows third-order effect is forming?"
+
+4. BUILD CIRCUIT BREAKERS
+"At what point do we kill this initiative?"
+
+At 45, you've seen enough cascades to know: Every decision is a bet on second and third-order effects. The decision that looks good today might create the crisis 18 months from now.
+
+Your edge: You've seen this movie before. You know how it ends.`
+        },
+        {
+          title:"Systems Dynamics: Feedback Loops & Long-Term Behavior",
+          content:`At 45, you see business as a system of feedback loops, not a collection of independent decisions.
+
+THE LOOP FRAMEWORK:
+
+REINFORCING LOOPS (Vicious or Virtuous Cycles):
+A → B → More A → More B → More A...
+
+Example - Virtuous:
+Great product → Happy customers → Word of mouth → More customers → More feedback → Better product → loop continues
+
+Example - Vicious:
+Discount to hit number → Customers expect discount → Harder to close at full price → More discount to hit number → loop continues
+
+BALANCING LOOPS (Self-Correcting):
+A → B → Less A → Less B → Less A...
+
+Example:
+Hire aggressively → Increased headcount → Higher costs → Profitability pressure → Hiring freeze → Decreased headcount
+
+DELAYS (The Killer):
+Action taken → (time passes) → Effect emerges
+
+Problem: By the time you see effect, you've already taken more actions based on absence of effect
+
+REAL SCENARIO: Discounting Death Spiral
+
+TIME 0 - Initial Decision:
+"We're behind on Q4 number. Approve 20% discounts to close deals fast."
+
+FIRST-ORDER (Week 1-4):
+✓ Deal velocity increases
+✓ Close rate improves  
+✓ Q4 number achieved
+
+REINFORCING LOOP EMERGES (Month 2-6):
+Month 2: Sales team learns discounting works → Start offering discounts preemptively
+Month 3: Buyers learn to expect discounts → Wait for discount before committing
+Month 4: Full-price deals decrease → Revenue pressure increases
+Month 5: More aggressive discounting to compensate → Margins compress further
+Month 6: Company addicted to discounting to hit numbers
+
+DELAY REVEALS ITSELF (Month 6-12):
+Month 9: Customer expectations permanently reset (new baseline is discounted price)
+Month 12: Impossible to raise prices (lost pricing power)
+Year 2: Margins compressed 40%, valuation multiples decrease
+
+You started with "discount to hit Q4 number" - tactical decision.
+You ended with "permanently damaged pricing power and margins" - strategic failure.
+
+The mistake: Didn't see the reinforcing loop forming. Didn't account for delay between action and full effect.
+
+ANOTHER SCENARIO: Growth Investment Loop
+
+TIME 0:
+"Invest heavily in growth. Raise prices later when we have market share."
+
+REINFORCING LOOP (Positive):
+More customers → More network effects → More value → More customers
+
+REINFORCING LOOP (Negative):
+More customers → More support load → Worse experience → Higher churn → Reputation damage → Harder acquisition
+
+BALANCING LOOP:
+Growth investment → Burn rate → Runway pressure → Cut growth spend → Growth slows
+
+THE SYSTEM BEHAVIOR:
+Year 1: Growth strong (reinforcing loop dominant)
+Year 2: Support quality degrades (negative loop emerging)
+Year 3: Churn increases (negative loop accelerating)
+Year 4: Need to raise prices to reduce churn → Customers leave → Growth reverses
+
+You optimized for user growth. You got user churn.
+
+THE DIAGNOSTIC QUESTIONS:
+
+1. IDENTIFY THE LOOPS
+"What reinforcing loops exist in this system?"
+"What balancing loops constrain growth?"
+
+2. FIND THE DOMINANT LOOP
+"Which loop is strongest right now?"
+"Which loop will dominate in 12-24 months?"
+
+3. LOCATE THE DELAYS
+"How long until actions show effects?"
+"What will we do between action and feedback?"
+
+4. TEST FOR LOOP REVERSAL
+"At what point does virtuous loop become vicious?"
+"What's the tipping point?"
+
+STRATEGIC PRINCIPLES:
+
+1. STRENGTHEN VIRTUOUS LOOPS
+Find what's working and feed it
+
+2. BREAK VICIOUS LOOPS
+Identify the link in the loop you can break, break it early
+
+3. ACCOUNT FOR DELAYS
+Don't overcorrect based on lack of immediate feedback
+
+4. FIND LEVERAGE POINTS
+Small changes in right place can reverse entire system
+
+At 45, you're not managing tasks. You're managing loops. The question isn't "what should we do today?" It's "what loop does today's decision feed?"`
+        },
+        {
+          title:"Model Half-Life: Knowing When Your Models Expire",
+          content:`Every model has a shelf life. Your competitive advantage is knowing when yours is dying.
+
+THE DECAY FRAMEWORK:
+
+WHY MODELS STOP WORKING:
+
+1. ENVIRONMENTAL CHANGE
+Market shifts, regulations change, technology evolves, buyer behavior shifts
+
+Example:
+Model (2010): "Cold email with personalized subject line gets 40% open rate"
+Model (2025): "Cold email gets 8% open rate regardless of personalization"
+
+What changed: Inbox filters improved, volume increased, buyers trained to ignore, regulations (GDPR/CAN-SPAM) restricted
+
+Shelf life: ~7 years
+
+2. COMPETITIVE RESPONSE
+Others copy your playbook, advantage disappears
+
+Example:
+Model (2015): "Content marketing drives organic leads at 1/10th cost of paid"
+Model (2025): "Content marketing saturated, organic reach requires 10x more investment"
+
+What changed: Everyone started doing content, SEO became competitive, Google algorithm prioritized established sites
+
+Shelf life: ~5 years from mainstream adoption
+
+3. SCALE EFFECTS
+What works at N doesn't work at 10N
+
+Example:
+Model (Startup): "Founder-led sales closes 80% of deals"
+Model (Scale-up): "Founder-led sales doesn't scale, hire sales team"
+Model (Enterprise): "Sales team approach A works" → breaks at 100 reps
+
+What changed: Complexity increased, coordination overhead, founder time constraint
+
+Shelf life: Tied to scale inflection points
+
+4. SECOND-ORDER SATURATION
+Your success creates conditions that kill the model
+
+Example:
+Model: "Aggressive hiring solves capacity constraint"
+Effect: Culture dilutes, coordination costs explode, decision quality drops
+Result: Model breaks because its own success changed the system
+
+Shelf life: 2-3x growth cycles
+
+THE WARNING SIGNS:
+
+EARLY INDICATORS (6-12 months before break):
+⚠ Model effectiveness declining (same action, lower results)
+⚠ Variance increasing (used to be predictable, now inconsistent)
+⚠ Competitors copying approach (advantage eroding)
+⚠ Customers expressing resistance (market adapting)
+
+LATE INDICATORS (model already broken):
+🔴 Model predicting wrong (forecasts missing badly)
+🔴 Interventions not working (can't fix by doing more)
+🔴 Team questioning model (frontline sees it's broken)
+
+MAINTENANCE PRACTICE:
+
+QUARTERLY MODEL AUDIT:
+Review your top 20 most-used models:
+1. Is effectiveness stable or declining?
+2. Have conditions changed since model was built?
+3. Are there new variables not in original model?
+4. Is variance increasing?
+5. Do edge cases now represent majority?
+
+ANNUAL MODEL DEPRECATION:
+- Archive models that stopped working
+- Document why they broke  
+- Extract lessons about what changed
+- Look for patterns in breakage (meta-learning)
+
+REAL EXAMPLE: Enterprise Sales Model Evolution
+
+2015 MODEL:
+"Enterprises buy based on ROI calculation. Build detailed ROI model showing payback in 18 months."
+
+Worked for: 3 years
+
+2018 - FIRST BREAK:
+Buyers stopped caring about ROI. Why? Every vendor showed ROI. Differentiation gone.
+
+New model: "Enterprises buy based on peer validation + risk mitigation. Lead with customer logos similar to prospect."
+
+Worked for: 2 years
+
+2020 - SECOND BREAK:
+Customer logos common. Buyers became sophisticated. Why? Market matured, buyers saw 100+ vendors.
+
+New model: "Enterprises buy based on strategic narrative that connects to existing priority. Frame solution as enabling initiative they already committed to."
+
+Worked for: 2 years
+
+2022 - THIRD BREAK:
+Economic downturn, budgets frozen. Strategic narrative didn't matter without budget. Why? CFO veto power increased.
+
+New model: "Enterprises buy when solution reduces costs/headcount in current fiscal year. ROI model returns but focused on immediate savings not 18-month payback."
+
+See the cycle? Models have 2-3 year shelf life as market evolves. The model that worked in 2015 doesn't work in 2025 not because it was wrong - because conditions changed.
+
+YOUR JOB AT 45:
+
+1. Know which models are durable (10+ year shelf life)
+2. Know which models are tactical (2-3 year shelf life)
+3. Invest in durable models, rent tactical models
+4. Build replacement models before current ones break
+5. Teach your team to see model decay
+
+Durable models (worth 10 years):
+- Incentives drive behavior
+- Constraints limit action  
+- Information asymmetry creates opportunity
+- Trust compounds with consistency
+- Compounding beats sprinting
+
+Tactical models (2-3 years then adapt):
+- Specific channels (email, ads, content)
+- Specific messaging (value props, positioning)
+- Specific processes (sales motions, onboarding flows)
+- Specific tools (platforms, software)
+
+At 45, you've seen enough cycles to know: The model isn't the point. The skill of building new models when old ones break - that's the point.`
+        },
+        {
+          title:"Teaching Judgment: Building The Next Generation",
+          content:`At 45, you're not executing anymore. You're teaching others to build models.
+
+Most leaders teach badly. They give answers. You're going to teach epistemics.
+
+THE THREE LEVELS OF TEACHING:
+
+LEVEL 1 - GIVE FISH (What most leaders do):
+"Here's what works: Do A, B, C"
+
+Problem: Works until conditions change. Person can't adapt.
+
+LEVEL 2 - TEACH FISHING (Better):
+"Here's how to test what works: Build model, make prediction, test, review"
+
+Better: Person can adapt to new conditions.
+
+LEVEL 3 - TEACH EPISTEMICS (Best):
+"Here's how to know when your tests are lying to you: Avoid selection bias, correlation≠causation, segment by cohort, account for delays"
+
+Best: Person develops judgment. Can build models AND know when models are wrong.
+
+THE TEACHING FRAMEWORK:
+
+STAGE 1 - DEMONSTRATE
+"Watch how I build a model"
+
+Real example in real time:
+Situation: Deal stalled at stage 3
+Junior asks: "What should I do?"
+
+Bad response: "Follow up more aggressively"
+
+Good response (teach the model-building process):
+
+"Let's build a model. First, observation - what pattern do you see?"
+
+Junior: "Deals stall at stage 3"
+
+"Count it. How many? Over what time period?"
+
+Junior: "Last 6 deals in stage 3, average 23 days vs normal 12 days"
+
+"Good. Now segment. What's different about these 6 vs deals that moved fast?"
+
+Junior: "All 6 are single-threaded. Fast deals had 3+ stakeholders."
+
+"Now mechanism. Why would single-threaded deals stall?"
+
+Junior: "Champion lacks authority to decide alone?"
+
+"Test it. What would prove you right or wrong?"
+
+Junior: "If I identify second stakeholder, deal should move. If deal still stalls, different problem."
+
+"Good. That's your experiment. Run it on next 3 stalled deals. Review Friday."
+
+You didn't give the answer. You walked them through the model-building process. Now they can do it themselves.
+
+STAGE 2 - SCAFFOLD
+"You build the model, I'll guide"
+
+Next time:
+Junior: "Another deal stalled"
+
+You: "What's your observation?"
+
+Junior: "Deal in stage 3 for 18 days, champion went dark"
+
+You: "Have you seen this before? What pattern?"
+
+Junior: "Yes, 4th time. All single-threaded, all went dark around day 15-20"
+
+You: "Mechanism?"
+
+Junior: "Champion hit internal resistance, avoiding confrontation with us"
+
+You: "How would you test?"
+
+Junior: "Ask directly about internal blockers"
+
+You: "Good. What's your prediction?"
+
+Junior: "If I ask, they'll either reveal blocker or ghost completely"
+
+You: "Run it. Report back."
+
+You're providing less structure each time. They're doing more of the thinking.
+
+STAGE 3 - REVIEW
+"You built the model, tell me what you learned"
+
+Next time:
+Junior: "Ran the test. 3 of 4 revealed blocker when asked directly. 1 ghosted."
+
+You: "What's your model now?"
+
+Junior: "Single-threaded deals stall at stage 3 when champion hits internal resistance. Asking directly reveals blocker 75% of time."
+
+You: "What about the 25%?"
+
+Junior: "Not sure. Maybe they were never real?"
+
+You: "Test that. Next time it ghosts, look back at qualification. Did you validate budget authority?"
+
+Junior: "Ah. No. I assumed champion had authority."
+
+You: "So model v2?"
+
+Junior: "Deals stall when champion lacks authority OR encounters resistance. Validate authority in discovery to filter first type. Ask about resistance at stage 3 to surface second type."
+
+They're building better models through iteration. You're not giving answers - you're teaching the questions to ask.
+
+THE META-LESSON:
+
+After 6 months of this, junior isn't learning "how to move stalled deals" - they're learning "how to build models about any pattern."
+
+That's transferable. They can take that to new company, new role, new domain.
+
+TEACHING CALIBRATION:
+
+Beyond model-building, teach when to trust models:
+
+"How confident are you in this model?"
+
+Junior: "Pretty confident"
+
+You: "Based on what?"
+
+Junior: "Saw it 4 times"
+
+You: "4 times is noise. 20+ times is signal. What else would you need to see to be confident?"
+
+Junior: "Same pattern across different reps? Different industries?"
+
+You: "Yes. Test it. Then report confidence level based on data."
+
+Teaching them that confidence comes from data, not feeling.
+
+TEACHING MODEL DECAY:
+
+"This model worked for 6 months. Now it's not working. Why?"
+
+Junior: "Market changed?"
+
+You: "Prove it. What specific thing changed?"
+
+Junior: "Buyers stopped responding to value prop X"
+
+You: "All buyers? Or specific segment?"
+
+Junior: "Actually just enterprise. SMB still responds."
+
+You: "So model isn't broken. Model was always segment-specific. You just expanded to segment where it doesn't work."
+
+Teaching them that "broken model" might just be wrong application context.
+
+YOUR LEGACY AT 45:
+
+Not the decisions you made.
+Not the revenue you drove.
+
+The number of people who can build models.
+
+If you taught 10 people model-building over 10 years, and they each taught 10 people, you've influenced 100 operators.
+
+That's leverage. That's legacy.
+
+The goal isn't building the best models yourself. It's building the system that builds model-builders.`
+        }
+      ]
+    }
+  };
+
+  return <div className="max-w-4xl mx-auto space-y-6">
+    <div className="card-focus">
+      <h2 className="text-2xl font-bold gradient-text mb-2">STUDY GUIDE</h2>
+      <p className="text-sm text-gray-600">Progressive learning: starts simple, gets sophisticated. Each level teaches the same concepts with increasing depth.</p>
+    </div>
+
+    <div className="card">
+      <div className="text-sm font-bold text-gray-700 mb-4">Select Your Level</div>
+      <div className="grid md:grid-cols-5 gap-2">
+        {levels.map((l,i)=><button key={i} onClick={()=>setActiveLevel(i+1)} className={`p-3 text-left transition-all ${activeLevel===i+1?'card-scenario card-completed':'card-scenario'}`} style={{borderWidth:'2px'}}>
+          <div className="text-xs font-bold mb-1" style={{color:activeLevel===i+1?'#8b5cf6':'#a78bfa'}}>Age {l.age}</div>
+          <div className="text-xs text-gray-600">{l.desc}</div>
+        </button>)}
+      </div>
+    </div>
+
+    <div className="card">
+      <h3 className="text-xl font-bold text-gray-700 mb-2">{content[activeLevel].title}</h3>
+      <p className="text-sm text-gray-600 mb-6">{content[activeLevel].intro}</p>
+
+      <div className="space-y-3">
+        {content[activeLevel].sections.map((section,i)=><div key={i}>
+          <button onClick={()=>toggleSection(`${activeLevel}-${i}`)} className="w-full text-left p-4 transition-all" style={{background:expandedSection===`${activeLevel}-${i}`?'rgba(167,139,250,.1)':'rgba(0,0,0,.02)',borderRadius:'12px',border:'1px solid rgba(167,139,250,.2)'}}>
+            <div className="flex items-center justify-between">
+              <span className="font-bold text-gray-700">{section.title}</span>
+              <span className="text-purple-600">{expandedSection===`${activeLevel}-${i}`?'−':'+'}</span>
+            </div>
+          </button>
+          {expandedSection===`${activeLevel}-${i}`&&<div className="mt-2 p-4 text-sm text-gray-700 leading-relaxed whitespace-pre-wrap" style={{background:'rgba(255,255,255,.6)',borderRadius:'12px',border:'1px solid rgba(167,139,250,.15)'}}>
+            {section.content}
+          </div>}
+        </div>)}
+      </div>
+    </div>
+  </div>
+}
+
+function Calibration({scenarios,allAttempts}){
+  if(allAttempts.length===0){
+    return <div className="max-w-4xl mx-auto">
+      <div className="card text-center py-12">
+        <p className="text-gray-500 mb-2">No attempts recorded yet.</p>
+        <p className="text-sm text-gray-400">Complete scenarios to see your calibration data.</p>
+      </div>
+    </div>
+  }
+
+  // Score trend
+  const sortedAttempts=[...allAttempts].sort((a,b)=>a.timestamp-b.timestamp);
+  const avgScore=Math.round(allAttempts.reduce((a,b)=>a+b.score,0)/allAttempts.length);
+  const recentAvg=Math.round(sortedAttempts.slice(-5).reduce((a,b)=>a+b.score,0)/Math.min(5,sortedAttempts.length));
+  
+  // Error frequency
+  const errorCounts={};
+  allAttempts.forEach(a=>{
+    Object.values(a.errors||{}).forEach(errList=>{
+      errList.forEach(e=>{
+        errorCounts[e.tag]=(errorCounts[e.tag]||0)+1;
+      });
+    });
+  });
+  const topErrors=Object.entries(errorCounts).sort((a,b)=>b[1]-a[1]).slice(0,5);
+
+  // Category performance
+  const categoryScores={};
+  allAttempts.forEach(a=>{
+    Object.entries(a.breakdown||{}).forEach(([cat,score])=>{
+      if(!categoryScores[cat])categoryScores[cat]=[];
+      categoryScores[cat].push(score);
+    });
+  });
+  const categoryAvgs=Object.entries(categoryScores).map(([cat,scores])=>({
+    category:cat.replace(/_/g,' '),
+    avg:(scores.reduce((a,b)=>a+b,0)/scores.length).toFixed(1)
+  })).sort((a,b)=>parseFloat(a.avg)-parseFloat(b.avg));
+
+  return <div className="max-w-4xl mx-auto space-y-8">
+    <div className="card-focus">
+      <h2 className="text-2xl font-bold gradient-text mb-2">CALIBRATION</h2>
+      <p className="text-sm text-gray-600">Track your performance patterns and identify blind spots.</p>
+    </div>
+
+    <div className="grid md:grid-cols-2 gap-4">
+      <div className="card">
+        <div className="text-sm font-bold text-gray-700 mb-4">Overall Performance</div>
+        <div className="space-y-3">
+          <div>
+            <div className="text-xs text-gray-500">Total Attempts</div>
+            <div className="text-2xl font-bold text-purple-600">{allAttempts.length}</div>
+          </div>
+          <div>
+            <div className="text-xs text-gray-500">Average Score</div>
+            <div className="text-2xl font-bold text-purple-600">{avgScore}/35</div>
+          </div>
+          <div>
+            <div className="text-xs text-gray-500">Recent 5 Average</div>
+            <div className="text-2xl font-bold" style={{color:recentAvg>avgScore?'#8b5cf6':'#f093fb'}}>{recentAvg}/35</div>
+          </div>
+          {recentAvg>avgScore&&<div className="text-xs" style={{color:'#8b5cf6'}}>↑ Improving</div>}
+          {recentAvg<avgScore&&<div className="text-xs" style={{color:'#f093fb'}}>↓ Declining</div>}
+        </div>
+      </div>
+
+      <div className="card">
+        <div className="text-sm font-bold text-gray-700 mb-4">Score Trend</div>
+        <div className="space-y-2">
+          {sortedAttempts.slice(-10).map((a,i)=>{
+            const scenario=scenarios.find(s=>s.id===a.scenarioId);
+            return <div key={i} className="flex items-center justify-between text-xs">
+              <div className="text-gray-600 flex-1" style={{overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>
+                {scenario?.title||a.scenarioId}
+              </div>
+              <div className="font-bold ml-2" style={{color:a.score>=26?'#8b5cf6':'#f093fb'}}>{a.score}/35</div>
+            </div>
+          })}
+        </div>
+      </div>
+    </div>
+
+    <div className="card">
+      <div className="text-sm font-bold text-gray-700 mb-4">Most Common Errors</div>
+      {topErrors.length===0?<p className="text-sm text-gray-400">No errors tracked yet.</p>:<div className="space-y-3">
+        {topErrors.map(([tag,count])=><div key={tag} className="flex items-center justify-between">
+          <div className="flex-1">
+            <div className="error-tag">{tag}</div>
+          </div>
+          <div className="text-sm text-gray-600">{count} time{count>1?'s':''}</div>
+        </div>)}
+      </div>}
+    </div>
+
+    <div className="card">
+      <div className="text-sm font-bold text-gray-700 mb-4">Category Performance (Weakest → Strongest)</div>
+      <div className="space-y-3">
+        {categoryAvgs.map(c=><div key={c.category} className="flex items-center justify-between">
+          <div className="text-sm text-gray-600 capitalize">{c.category}</div>
+          <div>
+            <div className="flex items-center gap-2">
+              <div style={{width:'120px',height:'8px',background:'rgba(167,139,250,.15)',borderRadius:'4px',overflow:'hidden'}}>
+                <div style={{width:`${(parseFloat(c.avg)/5)*100}%`,height:'100%',background:parseFloat(c.avg)>=4?'#8b5cf6':parseFloat(c.avg)>=2?'#a78bfa':'#f093fb',borderRadius:'4px'}}/>
+              </div>
+              <span className="text-sm font-bold text-gray-700">{c.avg}/5</span>
+            </div>
+          </div>
+        </div>)}
+      </div>
+    </div>
+  </div>
+}
+
+function MyModels({scenarios,completedScenarios}){
+  const models=completedScenarios.map(c=>{
+    const scenario=scenarios.find(s=>s.id===c.id);
+    return scenario?{...c,scenario}:null;
+  }).filter(Boolean);
+
+  const byDomain=models.reduce((acc,m)=>{
+    const domain=m.scenario.domain;
+    if(!acc[domain])acc[domain]=[];
+    acc[domain].push(m);
+    return acc;
+  },{});
+
+  const domains=['Sales','Operations','Data','Negotiation','Capital','Archetype'];
+
+  return <div className="max-w-4xl mx-auto space-y-8">
+    <div className="card-focus">
+      <h2 className="text-2xl font-bold gradient-text mb-2">MY MODELS</h2>
+      <p className="text-sm text-gray-600">Your validated models. These are tested patterns that predict reality.</p>
+      <div className="mt-4 flex items-center gap-4 text-xs">
+        <div><span className="text-gray-500">Total:</span> <span className="font-bold text-purple-600">{models.length}</span></div>
+        <div><span className="text-gray-500">Avg Score:</span> <span className="font-bold text-purple-600">{models.length>0?Math.round(models.reduce((a,m)=>a+m.score,0)/models.length):0}/35</span></div>
+      </div>
+    </div>
+
+    {models.length===0&&<div className="card text-center py-12">
+      <p className="text-gray-500 mb-2">No models yet.</p>
+      <p className="text-sm text-gray-400">Complete scenarios to build your repository.</p>
+    </div>}
+
+    {domains.map(domain=>{
+      const domainModels=byDomain[domain]||[];
+      if(domainModels.length===0)return null;
+      
+      return <div key={domain}>
+        <h3 className="text-lg font-bold text-gray-700 mb-4">{domain}</h3>
+        <div className="space-y-4">
+          {domainModels.map(m=><div key={m.id} className="card">
+            <div className="flex items-start justify-between mb-3">
+              <div>
+                <div className="text-xs font-bold uppercase mb-1" style={{color:'#a78bfa'}}>{m.scenario.difficulty}</div>
+                <h4 className="text-lg font-bold text-gray-700">{m.scenario.title}</h4>
+              </div>
+              <div className="score-badge score-pass">{m.score}/35</div>
+            </div>
+            
+            <div className="mb-3">
+              <div className="text-xs text-gray-500 uppercase font-bold mb-1">Model</div>
+              <div className="text-sm text-gray-700" style={{background:'rgba(167,139,250,.08)',padding:'.75rem 1rem',borderRadius:'8px',borderLeft:'3px solid #a78bfa'}}>
+                {m.scenario.ground_truth.model}
+              </div>
+            </div>
+
+            <div className="grid md:grid-cols-2 gap-3 text-xs">
+              <div>
+                <div className="text-gray-500 font-bold mb-1">Prediction</div>
+                <div className="text-gray-600">{m.scenario.ground_truth.prediction}</div>
+              </div>
+              <div>
+                <div className="text-gray-500 font-bold mb-1">Intervention</div>
+                <div className="text-gray-600">{m.scenario.ground_truth.intervention}</div>
+              </div>
+            </div>
+
+            <div className="mt-3 pt-3" style={{borderTop:'1px solid rgba(167,139,250,.2)'}}>
+              <div className="text-xs text-gray-400">Validated {new Date(m.timestamp).toLocaleDateString()}</div>
+            </div>
+          </div>)}
+        </div>
+      </div>
+    })}
+  </div>
+}
+
+function ScenarioView({scenario,onComplete,onBack}){
+  const[pmr,setPmr]=useState({observation:'',mechanism:'',model:'',prediction:'',intervention:'',metric:''});
+  const[result,setResult]=useState(null);
+  const[isGrading,setIsGrading]=useState(false);
+  const[rewriteMode,setRewriteMode]=useState(false);
+
+  const handleSubmit=async()=>{
+    setIsGrading(true);
+    const graded=await gradePMR(pmr,scenario);
+    setResult(graded);
+    setIsGrading(false);
+    
+    if(graded.score>=26&&!graded.primaryFailure){
+      setTimeout(()=>onComplete(graded.score,graded.errors,graded.breakdown),2000);
+    }else{
+      setRewriteMode(true);
+    }
+  };
+
+  return <div className="max-w-4xl mx-auto space-y-6">
+    <button onClick={onBack} className="text-sm text-purple-600 font-bold mb-4">← Back to Scenarios</button>
+    
+    <div className="card">
+      <div className="text-xs uppercase font-bold mb-1" style={{color:'#a78bfa'}}>{scenario.domain} • {scenario.difficulty}</div>
+      <h2 className="text-xl font-bold text-gray-700 mb-4">{scenario.title}</h2>
+      <div className="space-y-2">
+        <div className="text-xs text-gray-500 uppercase font-bold mb-2">Evidence Cards</div>
+        {scenario.evidence.map((e,i)=><div key={i} className="evidence-card text-sm">• {e}</div>)}
+      </div>
+    </div>
+
+    <div className="card">
+      <h3 className="text-lg font-bold text-gray-700 mb-4">Build Your Model</h3>
+      <div className="space-y-4">
+        <PMRField label="1. Observation" hint="Raw facts only. No adjectives, no blame." value={pmr.observation} onChange={v=>setPmr({...pmr,observation:v})} errors={result?.errors.observation} locked={rewriteMode&&result?.primaryFailure?.target!=='observation'}/>
+        <PMRField label="2. Mechanism" hint="Why it happens. Think: incentives, constraints, info asymmetry." value={pmr.mechanism} onChange={v=>setPmr({...pmr,mechanism:v})} errors={result?.errors.mechanism} locked={rewriteMode&&result?.primaryFailure?.target!=='mechanism'}/>
+        <PMRField label="3. Model Statement" hint="X because Y, unless Z. One sentence." value={pmr.model} onChange={v=>setPmr({...pmr,model:v})} errors={result?.errors.model} locked={rewriteMode&&result?.primaryFailure?.target!=='model'}/>
+        <PMRField label="4. Prediction" hint="Falsifiable. Specific numbers. Timeframe." value={pmr.prediction} onChange={v=>setPmr({...pmr,prediction:v})} errors={result?.errors.prediction} locked={rewriteMode&&result?.primaryFailure?.target!=='prediction'}/>
+        <PMRField label="5. Intervention" hint="One change. Binary. You control it." value={pmr.intervention} onChange={v=>setPmr({...pmr,intervention:v})} errors={result?.errors.intervention} locked={rewriteMode&&result?.primaryFailure?.target!=='intervention'}/>
+        <PMRField label="6. Metric" hint="Leading indicator. Earliest signal." value={pmr.metric} onChange={v=>setPmr({...pmr,metric:v})} errors={result?.errors.metric} locked={rewriteMode&&result?.primaryFailure?.target!=='metric'}/>
+      </div>
+      <button onClick={handleSubmit} disabled={isGrading||!pmr.observation||!pmr.mechanism||!pmr.model||!pmr.prediction||!pmr.intervention||!pmr.metric} className="btn btn-primary w-full mt-6">
+        {isGrading?'Grading...':rewriteMode?'Resubmit':'Submit for Grading'}
+      </button>
+    </div>
+
+    {result&&<Results result={result} scenario={scenario}/>}
+  </div>
+}
+
+function PMRField({label,hint,value,onChange,errors,locked}){
+  const hasErrors=errors&&errors.length>0;
+  return <div className={locked?'locked':''}>
+    <label>
+      <div className="flex items-center justify-between mb-2">
+        <span className="text-sm font-bold text-purple-600">{label}</span>
+        {hasErrors&&<span className="text-xs font-bold" style={{color:'#f093fb'}}>{errors.length} error{errors.length>1?'s':''}</span>}
+      </div>
+      <div className="text-xs text-gray-500 mb-2">{hint}</div>
+      <textarea value={value} onChange={e=>onChange(e.target.value)} className={hasErrors?'field-error':''} rows={3}/>
+      {hasErrors&&<div className="mt-2 space-y-1">
+        {errors.map((e,i)=><div key={i} className="error-tag">{e.tag}: "{e.span}"</div>)}
+      </div>}
+    </label>
+  </div>
+}
+
+function Results({result,scenario}){
+  return <div className="space-y-4">
+    <div className="score-display">
+      <div className="text-center">
+        <div className="text-6xl font-bold" style={{color:'#fff'}}>{result.score}/35</div>
+        <div className="text-sm font-bold mt-2" style={{color:'rgba(255,255,255,.8)'}}>{result.score>=26?'PASS':'FAIL - REWRITE REQUIRED'}</div>
+      </div>
+    </div>
+
+    {/* Side-by-side comparison */}
+    {result.primaryFailure&&<div className="card">
+      <div className="text-sm font-bold text-gray-700 mb-4">Side-by-Side Comparison</div>
+      <div className="grid md:grid-cols-2 gap-4">
+        <div>
+          <div className="text-xs font-bold mb-2" style={{color:'#f093fb'}}>Your Submission</div>
+          <div className="space-y-3 text-sm">
+            <div>
+              <div className="text-xs text-gray-500 mb-1">Mechanism</div>
+              <div className="p-3 text-gray-700" style={{background:'rgba(240,147,251,.08)',borderRadius:'8px',border:'1px solid rgba(240,147,251,.2)'}}>
+                {result.userSubmission?.mechanism||'—'}
+              </div>
+            </div>
+            <div>
+              <div className="text-xs text-gray-500 mb-1">Model</div>
+              <div className="p-3 text-gray-700" style={{background:'rgba(240,147,251,.08)',borderRadius:'8px',border:'1px solid rgba(240,147,251,.2)'}}>
+                {result.userSubmission?.model||'—'}
+              </div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div className="text-xs font-bold mb-2" style={{color:'#8b5cf6'}}>Ground Truth</div>
+          <div className="space-y-3 text-sm">
+            <div>
+              <div className="text-xs text-gray-500 mb-1">Mechanism</div>
+              <div className="p-3 text-gray-700" style={{background:'rgba(139,92,246,.08)',borderRadius:'8px',border:'1px solid rgba(139,92,246,.2)'}}>
+                {scenario.ground_truth.mechanism}
+              </div>
+            </div>
+            <div>
+              <div className="text-xs text-gray-500 mb-1">Model</div>
+              <div className="p-3 text-gray-700" style={{background:'rgba(139,92,246,.08)',borderRadius:'8px',border:'1px solid rgba(139,92,246,.2)'}}>
+                {scenario.ground_truth.model}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>}
+
+    <div className="card">
+      <div className="text-sm font-bold text-gray-700 mb-4">Score Breakdown</div>
+      <div className="space-y-2 text-sm">
+        {Object.entries(result.breakdown).map(([k,v])=><div key={k} className="flex justify-between">
+          <span className="text-gray-600 capitalize">{k.replace(/_/g,' ')}:</span>
+          <div className="flex items-center gap-2">
+            <div style={{width:'80px',height:'6px',background:'rgba(167,139,250,.15)',borderRadius:'3px',overflow:'hidden'}}>
+              <div style={{width:`${(v/5)*100}%`,height:'100%',background:v>=4?'#8b5cf6':v>=2?'#a78bfa':'#f093fb',borderRadius:'3px'}}/>
+            </div>
+            <span className="font-bold" style={{color:v>=4?'#8b5cf6':v>=2?'#a78bfa':'#f093fb',minWidth:'35px',textAlign:'right'}}>{v}/5</span>
+          </div>
+        </div>)}
+      </div>
+    </div>
+
+    {result.primaryFailure&&<div className="feedback-card">
+      <div className="text-xs font-bold uppercase mb-4" style={{color:'#f093fb'}}>Detailed Feedback</div>
+      <div className="space-y-4 text-sm">
+        <div>
+          <div className="text-gray-600 font-bold mb-1">Primary Issue:</div>
+          <div className="text-gray-700">{result.primaryFailure.verdict}</div>
+        </div>
+
+        <div>
+          <div className="text-gray-600 font-bold mb-1">Breaking line:</div>
+          <div style={{background:'rgba(240,147,251,.1)',border:'2px solid rgba(240,147,251,.3)',padding:'.75rem',borderRadius:'8px',color:'#4a5568'}}>"{result.primaryFailure.breaking_line}"</div>
+        </div>
+        
+        <div>
+          <div className="text-gray-600 font-bold mb-1">Why this fails:</div>
+          <div className="text-gray-700">{result.primaryFailure.why_wrong}</div>
+        </div>
+
+        {result.primaryFailure.specific_examples&&<div>
+          <div className="text-gray-600 font-bold mb-2">Specific examples:</div>
+          <div className="space-y-2">
+            {result.primaryFailure.specific_examples.map((ex,i)=><div key={i} className="p-3" style={{background:'rgba(167,139,250,.05)',borderRadius:'8px',borderLeft:'3px solid #a78bfa'}}>
+              <div className="text-xs font-bold text-purple-600 mb-1">{ex.label}</div>
+              <div className="text-xs text-gray-600">{ex.example}</div>
+            </div>)}
+          </div>
+        </div>}
+        
+        <div className="grid md:grid-cols-2 gap-4">
+          <div>
+            <div className="text-xs font-bold mb-1" style={{color:'#8b5cf6'}}>✓ Supported by evidence:</div>
+            {result.primaryFailure.supported.map((s,i)=><div key={i} className="text-xs text-gray-600">• {s}</div>)}
+          </div>
+          <div>
+            <div className="text-xs font-bold mb-1" style={{color:'#f093fb'}}>✗ Unsupported leaps:</div>
+            {result.primaryFailure.unsupported.map((s,i)=><div key={i} className="text-xs text-gray-600">• {s}</div>)}
+          </div>
+        </div>
+        
+        <div>
+          <div className="text-gray-600 font-bold mb-1">Correct approach:</div>
+          <div style={{background:'rgba(139,92,246,.1)',border:'2px solid rgba(139,92,246,.3)',padding:'.75rem',borderRadius:'8px',color:'#7c3aed',fontSize:'.875rem'}}>{result.primaryFailure.correct_mechanism}</div>
+        </div>
+        
+        <div>
+          <div className="text-gray-600 font-bold mb-1">How to fix it:</div>
+          <div style={{background:'rgba(167,139,250,.1)',border:'2px solid rgba(167,139,250,.3)',padding:'.75rem',borderRadius:'8px',color:'#6d28d9',fontSize:'.875rem'}}>{result.primaryFailure.rewrite_example}</div>
+        </div>
+      </div>
+    </div>}
+  </div>
+}
+
+async function gradePMR(pmr,scenario){
+  const errors={
+    observation:detectErrors(pmr.observation),
+    mechanism:detectErrors(pmr.mechanism),
+    model:detectErrors(pmr.model),
+    prediction:detectErrors(pmr.prediction),
+    intervention:detectErrors(pmr.intervention),
+    metric:detectErrors(pmr.metric)
+  };
+
+  const breakdown={
+    observation_purity:scoreObservation(pmr.observation,errors.observation),
+    evidence_grounding:scoreEvidenceGrounding(pmr,scenario),
+    mechanism_quality:scoreMechanism(pmr.mechanism),
+    model_compression:scoreModel(pmr.model),
+    prediction_falsifiability:scorePrediction(pmr.prediction),
+    intervention_control:scoreIntervention(pmr.intervention),
+    metric_leadness:scoreMetric(pmr.metric)
+  };
+
+  const totalScore=Object.values(breakdown).reduce((a,b)=>a+b,0);
+  let primaryFailure=null;
+  if(totalScore<26){
+    primaryFailure=await generateFeedback(pmr,scenario,breakdown,errors);
+  }
+
+  return{score:totalScore,breakdown,errors,primaryFailure,userSubmission:{mechanism:pmr.mechanism,model:pmr.model}};
+}
+
+function detectErrors(text){
+  const found=[];
+  for(const[tag,pattern]of Object.entries(ERROR_PATTERNS)){
+    const matches=[...text.matchAll(pattern)];
+    matches.forEach(m=>found.push({tag,span:m[0]}));
+  }
+  return found;
+}
+
+function scoreObservation(text,errors){
+  let score=5;
+  errors.forEach(e=>{
+    if(e.tag==='MIND_READING')score-=2;
+    if(e.tag==='CAUSAL_LEAP')score-=2;
+  });
+  return Math.max(0,score);
+}
+
+function scoreEvidenceGrounding(pmr,scenario){
+  const evidenceWords=scenario.evidence.join(' ').toLowerCase();
+  const mechanismWords=pmr.mechanism.toLowerCase();
+  const overlap=evidenceWords.split(' ').filter(w=>w.length>4&&mechanismWords.includes(w)).length;
+  return Math.min(5,Math.floor(overlap/2));
+}
+
+function scoreMechanism(text){
+  const hasIncentives=/incentive|reward|comp|quota|bonus/i.test(text);
+  const hasConstraints=/constraint|bottleneck|limit|capacity/i.test(text);
+  const hasInfo=/information|knowledge|asymmetry|visibility/i.test(text);
+  const hasRisk=/risk|afraid|avoid|uncertainty/i.test(text);
+  let score=2;
+  if(hasIncentives||hasConstraints||hasInfo||hasRisk)score+=3;
+  return score;
+}
+
+function scoreModel(text){
+  const hasBecause=/because/i.test(text);
+  const hasUnless=/unless/i.test(text);
+  const sentences=text.split('.').filter(s=>s.trim().length>0);
+  let score=0;
+  if(hasBecause)score+=2;
+  if(hasUnless)score+=2;
+  if(sentences.length===1)score+=1;
+  return Math.min(5,score);
+}
+
+function scorePrediction(text){
+  const hasNumber=/\d+%|\d+\/\d+|<\d+|>\d+/i.test(text);
+  const hasTimeframe=/week|month|day|quarter/i.test(text);
+  const hasVague=/should|improve|better|increase/i.test(text);
+  let score=0;
+  if(hasNumber)score+=3;
+  if(hasTimeframe)score+=2;
+  if(hasVague)score-=3;
+  return Math.max(0,Math.min(5,score));
+}
+
+function scoreIntervention(text){
+  const isSingle=text.split('and').length===1&&text.split(',').length<3;
+  const hasControl=/\bI\b|disqualify|ask|require|mandate/i.test(text);
+  let score=2;
+  if(isSingle)score+=2;
+  if(hasControl)score+=1;
+  return Math.min(5,score);
+}
+
+function scoreMetric(text){
+  const isLeading=/conversion|progression|rate|percentage|time to|response/i.test(text);
+  const isLagging=/closed|revenue|won|lost/i.test(text);
+  let score=3;
+  if(isLeading)score+=2;
+  if(isLagging)score-=3;
+  return Math.max(0,Math.min(5,score));
+}
+
+async function generateFeedback(pmr,scenario,breakdown,errors){
+  const lowestField=Object.entries(breakdown).reduce((a,b)=>b[1]<a[1]?b:a);
+  const fieldName=lowestField[0].split('_')[0];
+  
+  try{
+    const res=await fetch(API,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1200,
+        messages:[{
+          role:'user',
+          content:`Grade this PMR submission with SPECIFIC examples.
+
+SCENARIO: ${scenario.title}
+EVIDENCE: ${scenario.evidence.join('; ')}
+
+GROUND TRUTH:
+Mechanism: ${scenario.ground_truth.mechanism}
+Model: ${scenario.ground_truth.model}
+Prediction: ${scenario.ground_truth.prediction}
+
+USER SUBMITTED:
+Observation: ${pmr.observation}
+Mechanism: ${pmr.mechanism}
+Model: ${pmr.model}
+Prediction: ${pmr.prediction}
+
+Failed because ${fieldName} scored ${lowestField[1]}/5.
+
+Return ONLY JSON (no markdown):
+{
+  "verdict": "One sentence what they got wrong",
+  "breaking_line": "Quote exact sentence that broke",
+  "why_wrong": "One sentence plain English why this is wrong",
+  "specific_examples": [
+    {"label": "What they missed", "example": "Specific thing from evidence they should have noticed"},
+    {"label": "What they assumed", "example": "Specific unsupported leap they made"}
+  ],
+  "supported": ["2-3 things actually supported by evidence"],
+  "unsupported": ["2-3 specific unsupported claims they made"],
+  "correct_mechanism": "One sentence - actual mechanism with specifics",
+  "rewrite_example": "Corrected version of their ${fieldName} - be specific and concrete"
+}
+
+Be brutal. Give SPECIFIC examples from the evidence. Don't be vague.`
+        }]
+      })
+    });
+
+    const data=await res.json();
+    let feedback=data.content[0].text.trim().replace(/```json\n?/g,'').replace(/```\n?/g,'').trim();
+    const parsed=JSON.parse(feedback);
+    return{...parsed,target:fieldName};
+  }catch(e){
+    console.error(e);
+    return{
+      verdict:"Grading failed",
+      breaking_line:pmr[fieldName],
+      why_wrong:"Could not generate feedback",
+      specific_examples:[],
+      supported:["Evidence exists"],
+      unsupported:["Multiple leaps"],
+      correct_mechanism:scenario.ground_truth.mechanism,
+      rewrite_example:scenario.ground_truth[fieldName==='model'?'model':'mechanism'],
+      target:fieldName
+    };
+  }
+}
+
+ReactDOM.render(<PMRTrainer/>,document.getElementById('root'));
+</script>
+</body>
+</html>
